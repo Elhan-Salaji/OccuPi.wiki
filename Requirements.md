@@ -2,8 +2,8 @@
 * TBA
 
 ## Technical Requirements 
-	The system shall use a Raspberry Pi (Model 4 or newer) as the edge computing device.
-Each room shall be equipped with either LiDAR sensors or thermal cameras, preferably two per room to improve accuracy.
+* The system shall use a Raspberry Pi (Model 4 or newer) as the edge computing device.
+* Each room shall be equipped with either LiDAR sensors or thermal cameras, preferably two per room to improve accuracy.
 * Sensor data shall be processed locally on the Raspberry Pi using edge computing.
 * Only processed and anonymized numerical occupancy data shall be transmitted over the network to the backend system.
 * The backend shall store occupancy data in a database and provide a RESTful API for data access.
