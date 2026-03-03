@@ -6,7 +6,7 @@ TBD
 
 ### Team
 
-* Elhan
+* Elhan Salaji
 * Jan Kammerer
 * Robin Philippi
 * Thu Duong
