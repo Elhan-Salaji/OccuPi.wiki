@@ -8,5 +8,5 @@
 - [API](API)
 - [CI/CD](CI/CD)
 - [Clean Code](Clean Code)
-- [Use of AI Tools](documentation/ai-tools-usage)
+- [Use of AI Tools](ai-tools-usage)
 - [Resources](resources)
