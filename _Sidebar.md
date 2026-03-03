@@ -7,6 +7,6 @@
 - [Diagrams](diagrams)
 - [API](API)
 - [CI/CD](CI-CD)
-- [Clean Code](Clean Code)
+- [Clean Code](Clean-Code)
 - [Use of AI Tools](ai-tools-usage)
 - [Resources](resources)
