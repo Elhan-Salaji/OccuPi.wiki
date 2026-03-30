@@ -1,3 +1,4 @@
 - [001 Git Workflow](001-Git-Workflow)
 - [002 Template for Issues](002-Template-for-Issues)
+- [004 API Endpoints](004-API-Endpoints)
 - [005 Programming Language](005-Programming-Language)
