@@ -1,1 +1,1 @@
-- [001 Git Workflow](wiki/001-Git-Workflow)
+- [001 Git Workflow](001-Git-Workflow)
