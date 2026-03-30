@@ -1,6 +1,7 @@
 * Title: Template for Issues
 * Status: Pending
 * Context: Git
+* Decision:
 
 Example:
 
