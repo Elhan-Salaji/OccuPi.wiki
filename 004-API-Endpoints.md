@@ -11,5 +11,5 @@ Daten mit Timestamp von Raspberry Pi zum Backend:
 Daten von Backend ans Frontend
 
 * GET /api/dashboard/occupancy
-* GET /api/v1/stream/dashboard-updates
+* GET /api/stream/dashboard-updates
 
