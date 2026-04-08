@@ -2,3 +2,4 @@
 - [002 Template for Issues](002-Template-for-Issues)
 - [004 API Endpoints](004-API-Endpoints)
 - [005 Programming Language](005-Programming-Language)
+- [006 Development Approach](006-Development-Approach)
