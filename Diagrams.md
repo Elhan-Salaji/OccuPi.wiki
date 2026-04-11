@@ -1,1 +1,2 @@
 Placeholder
+- [diagrams/hardware](Hardware)
