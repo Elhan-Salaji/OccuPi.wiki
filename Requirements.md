@@ -6,7 +6,6 @@
 * The frontend shall display the current room occupancy in real-time.
 * The Raspberry Pi shall buffer occupancy data locally if the backend is unreachable and send it once the connection is restored.
 * For now, the system shall support one room but it should be easy to expand and add more rooms in future.
-* man rafa
 
 ## Technical Requirements 
 * The system shall use a Raspberry Pi 5 (16GB) as the edge computing device.
