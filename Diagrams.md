@@ -1,2 +1,2 @@
 Placeholder
-- [diagrams/hardware](Hardware)
+- [Hardware](Hardware-Architektur)
