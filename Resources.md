@@ -1,4 +1,3 @@
 - [Example Project based on the IWRL6432](https://dev.ti.com/tirex/explore/content/radar_toolbox_4_00_00_05/source/ti/examples/Industrial_and_Personal_Electronics/People_Tracking/IWRL6432_People_Tracking/docs/IWRL6432_people_tracking_user_guide.html)
 
-- [User’s Guide]
-(https://www.ti.com/lit/ug/swru546e/swru546e.pdf?ts=1775957781354&ref_url=https%253A%252F%252Fwww.ti.com%252Ftool%252FIWR6843AOPEVM)
+- [User’s Guide](https://www.ti.com/lit/ug/swru546e/swru546e.pdf?ts=1775957781354&ref_url=https%253A%252F%252Fwww.ti.com%252Ftool%252FIWR6843AOPEVM)
