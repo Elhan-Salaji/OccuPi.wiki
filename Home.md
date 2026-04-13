@@ -2,7 +2,7 @@ Welcome to the official wiki of the RoomSystem project!
 
 ### Project Goal
 
-TBD
+A tool to messure the amount of people in a room relative to it's volume, so the occupancy for each room can be determined.
 
 ### Team
 
