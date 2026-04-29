@@ -19,5 +19,5 @@ update: Readme #2 ' '
 build: Readme #3 ' '
 
 fix: Readme #4 ' ' 
-Reason: Clarity and traceability
+<br>Reason: Clarity and traceability
 Consequences: -> Uniform names for commits and branches with links to GitLab Issues
