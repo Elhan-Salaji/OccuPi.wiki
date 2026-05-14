@@ -1,5 +1,3 @@
-# API
-
 This page documents all interfaces used or exposed by the OccuPi system, including the communication between the Raspberry Pi and the backend.
 
 ---
