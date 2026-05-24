@@ -1,8 +1,8 @@
-# Welcome to the official wiki of the RoomSystem project!
+# Welcome to the official wiki of the OccuPi project!
 
 ### Project Goal
 
-RoomSystem is a privacy-respecting occupancy monitoring platform that uses mmWave radar to determine how many people are present in a room — without capturing any personal data.
+OccuPi is a privacy-respecting occupancy monitoring platform that uses mmWave radar to determine how many people are present in a room — without capturing any personal data.
 
 A Texas Instruments IWR6843AOP radar sensor detects movement and position, a Raspberry Pi processes the raw point cloud using DBSCAN clustering and derives an anonymized headcount, and the result is forwarded in real time to the backend via STOMP over WebSocket. The Spring Boot backend stores each measurement as a time-series entry in InfluxDB 3 and exposes a REST API for the frontend. The React/Vite frontend provides a live dashboard, room management, and analytics including Grafana-powered visualizations.
 
