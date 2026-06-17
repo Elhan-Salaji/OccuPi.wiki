@@ -1,2 +1,0 @@
-Placeholder
-- [Hardware](Hardware-Architektur)

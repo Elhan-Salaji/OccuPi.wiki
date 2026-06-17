@@ -1,2 +1,0 @@
-- Clod
-- gemini auf die eier
