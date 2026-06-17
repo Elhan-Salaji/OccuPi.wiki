@@ -1,26 +1,62 @@
-## Functional Requirements
-* The system shall detect the number of people present in a room.
-* The Raspberry Pi shall receive raw point cloud data from the sensor and identify individual persons.
-* The Raspberry Pi shall send the current person count to the backend at regular intervals.
-* The backend shall store all occupancy data with timestamps for time-series analysis.
-* The frontend shall display the current room occupancy in real-time.
-* The Raspberry Pi shall buffer occupancy data locally if the backend is unreachable and send it once the connection is restored.
-* For now, the system shall support one room but it should be easy to expand and add more rooms in future.
+# Requirements
 
-## Technical Requirements 
-* The system shall use a Raspberry Pi 5 (16GB) as the edge computing device.
-* Each integrated room shall be equipped with a TI IWR6843AOPEVM mmWave radar sensor, with the option to add a second sensor per room to improve accuracy.
-* Sensor data shall be processed locally on the Raspberry Pi using Python 3.11+ with the pymmWave library.
-* People detection shall be performed on the Raspberry Pi using DBSCAN clustering (scikit-learn) on the received point cloud data.
-* Only processed and anonymized numerical occupancy data (person count + timestamp + room ID) shall be transmitted over the network to the backend.
-* The backend shall be implemented using Spring Boot (Java) and provide a RESTful API for data access.
-* The frontend application shall retrieve occupancy data via the backend API and display real-time status and historical charts.
-* All communication between system components shall be secured using encrypted protocols (e.g., HTTPS or MQTT over TLS).
-* The system shall comply with GDPR by not storing raw sensor data or personally identifiable information.
-* All source code shall be versioned and maintained using GitHub.
-* The system architecture shall be modular and scalable to support additional rooms and sensors in the future.
+The requirements that scoped OccuPi, grouped into functional, technical, and non-functional. The [traceability](#traceability) table at the end links each area to the issues and milestones that delivered it. Where the build diverged from the original spec, the [realization notes](#realization-notes) say so.
 
-## Non-Functional Requirements
-* The architecture should be maintainable and extensible in long term. (Maintainability)
-* TBA (Performance)
-* The interface should be intuitive and user-friendly.(Usability)
+## Functional requirements
+
+- The system detects the number of people present in a room.
+- The Raspberry Pi reads the sensor's detected-target data per frame and derives a current person count.
+- The Raspberry Pi sends the current count to the backend continuously.
+- The backend stores every occupancy measurement with a timestamp for time-series analysis.
+- The frontend shows the current room occupancy.
+- The Raspberry Pi buffers measurements locally while the backend is unreachable and resumes sending once the connection returns.
+- An admin manages rooms (name, building, floor, capacity) through the web app.
+- The system supports many rooms, each identified by a stable room id.
+
+## Technical requirements
+
+- A Raspberry Pi acts as the edge computing device for each room.
+- Each room carries a TI IWR6843AOPEVM mmWave radar sensor, with the option of a second sensor per room for accuracy.
+- The Pi processes sensor data locally in Python and sends only a numeric result.
+- Only anonymized numeric occupancy data (count, timestamp, room id) crosses the network. Raw radar data stays on the edge.
+- The backend runs on Spring Boot (Java) and exposes a REST API.
+- The frontend reads occupancy through the backend API and shows live status and history.
+- Production traffic is encrypted (HTTPS, and WSS for the WebSocket).
+- The system complies with GDPR: it stores no raw sensor data and no personally identifiable information.
+- All source code is versioned on GitHub.
+- The architecture stays modular so more rooms and sensors can join later.
+
+## Non-functional requirements
+
+- **Maintainability.** The architecture stays readable and extensible over the project's life. Feature packages and service interfaces keep changes local.
+- **Usability.** The dashboard is clear enough to read at a glance, with no training needed.
+- **Performance.** The dashboard reflects a new measurement within a few seconds of it reaching the backend. Ingestion keeps up with the sensor's frame rate without blocking reads.
+- **Privacy by design.** Anonymization happens at the edge, before anything leaves the sensor.
+
+## Traceability
+
+Each requirement area maps to the milestone and issues that delivered it.
+
+| Requirement area | Milestone | Status |
+| :--- | :--- | :--- |
+| Sensor parsing and edge processing | Raspberry Pi: Sensor Validation | Mostly done; physical calibration open (#107, #108) |
+| Occupancy ingestion (STOMP) | Backend: Core Implementation | Done (#101, #109) |
+| Time-series storage (InfluxDB) | Backend: Core Implementation | Done |
+| Occupancy REST API | Backend: Core Implementation | Done (#116, #24) |
+| Room metadata CRUD | Backend: Core Implementation | Done (#58, #117) |
+| Forecast | Backend: Core Implementation | Done (#111) |
+| Authentication (Keycloak + LDAP) | Backend: Core Implementation | Done (#118); live UI login open (#113) |
+| Frontend dashboard and rooms | Frontend: Core Pages | Done; filters open (#47, #48) |
+| Analytics and Grafana | Frontend: Analytics & Advanced | In progress (#50, #53, #54, #56) |
+| Real-time data buffering on the Pi | Raspberry Pi: Sensor Validation | Done (bounded queue with reconnect) |
+| Production deployment, TLS, auto-deploy | System Integration & Go-Live | Live (#96, #142, #147) |
+| Documentation | Dokumentation | In progress (#63–#77) |
+
+The [Roadmap & Known Issues](Roadmap-and-Known-Issues) page tracks what remains.
+
+## Realization notes
+
+Two requirements changed shape during the build.
+
+- **People detection.** The original spec named DBSCAN clustering with scikit-learn on the Pi. The TI sensor runs people-tracking firmware that already produces a target list, so the Pi reads the detected-track count from that list instead of clustering a raw point cloud. The result is the same anonymized count with less compute on the edge. The Pi dependencies are `pyserial`, `stomp.py`, and `psutil` only.
+- **Room scope.** The system started aimed at one room. Every layer keys on a `roomId`, so multi-room support fell out for free, and the room metadata API manages an arbitrary set of rooms.

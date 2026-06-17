@@ -1,15 +1,56 @@
-# Welcome to the official wiki of the OccuPi project!
+# OccuPi
 
-### Project Goal
+OccuPi counts how many people are in a room without recording who they are. A millimetre-wave radar sensor sees movement and position, a Raspberry Pi turns each radar frame into a single number (the headcount), and a web dashboard shows the live and historical occupancy of rooms at HdM Stuttgart. No camera, no microphone, no personal data leaves the sensor.
 
-OccuPi is a privacy-respecting occupancy monitoring platform that uses mmWave radar to determine how many people are present in a room — without capturing any personal data.
+**Production:** https://occupi.mi.hdm-stuttgart.de (reachable from the HdM network or VPN).
 
-A Texas Instruments IWR6843AOP radar sensor detects movement and position, a Raspberry Pi processes the raw point cloud using DBSCAN clustering and derives an anonymized headcount, and the result is forwarded in real time to the backend via STOMP over WebSocket. The Spring Boot backend stores each measurement as a time-series entry in InfluxDB 3 and exposes a REST API for the frontend. The React/Vite frontend provides a live dashboard, room management, and analytics including Grafana-powered visualizations.
+## How it works
 
+```mermaid
+flowchart LR
+    SENSOR["mmWave radar\nTI IWR6843AOP"] -->|"serial UART"| PI["Raspberry Pi\nparse frame + count"]
+    PI -->|"STOMP / WebSocket"| BE["Spring Boot\nbackend"]
+    BE -->|"occupancy time series"| INFLUX[("InfluxDB 3")]
+    BE -->|"room metadata"| PG[("PostgreSQL 16")]
+    BE -->|"REST + JWT"| FE["React dashboard"]
+    KC["Keycloak\n(HdM LDAP)"] -.->|"OAuth2 / OIDC login"| FE
+    KC -.->|"JWKS"| BE
+    INFLUX -.->|"analytics queries"| GRAFANA["Grafana"]
+```
 
-### Team
+The radar reports detected targets per frame. The Raspberry Pi reads that count, attaches a room id and timestamp, and streams it to the backend over a WebSocket. The backend writes each measurement to InfluxDB and serves it to the dashboard through a REST API. Room metadata (name, building, floor, capacity) lives in PostgreSQL. Keycloak handles login against the HdM LDAP. Grafana reads InfluxDB directly for the deeper analytics views.
 
-| Name | Mail | Weitere Links |
+The [Architecture](Architecture) page expands this into context, container, and sequence diagrams.
+
+## Tech stack
+
+| Layer | Technology |
+| :--- | :--- |
+| Sensor | Texas Instruments IWR6843AOPEVM (60 GHz mmWave) |
+| Edge | Raspberry Pi, Python 3.11+, `pyserial`, `stomp.py` |
+| Backend | Java 21, Spring Boot 4.0.5, Maven |
+| Messaging | STOMP over WebSocket |
+| Time-series store | InfluxDB 3 Core |
+| Metadata store | PostgreSQL 16 |
+| Auth | Keycloak 26.2, OAuth2 / OIDC, HdM LDAP federation |
+| Frontend | React 19, Vite, TypeScript, Tailwind CSS, Zustand |
+| Analytics | Grafana |
+| Runtime | Docker Compose, GitHub Actions, GHCR |
+
+## Repository layout
+
+| Path | Contents |
+| :--- | :--- |
+| `backend/` | Spring Boot service (package-by-feature under `com.occupi.feature.*`) |
+| `frontend/` | React single-page app |
+| `raspberry/` | Edge code: sensor parsing, occupancy mapping, STOMP sender |
+| `docker/` | Compose base + local/server overlays, Keycloak realm, Postgres init |
+| `deploy/` | Host Nginx config and the systemd auto-deploy timer |
+| `.github/` | CI workflows, issue template, commit-message check |
+
+## Team
+
+| Name | Mail | Links |
 | :--- | :--- | :--- |
 | **Elhan Salaji** | [![HdM Mail](https://img.shields.io/badge/HdM-es171@hdm--stuttgart.de-005B9F?style=flat-square)](mailto:es171@hdm-stuttgart.de)<br>[![Gmail](https://img.shields.io/badge/Gmail-elhan.salaji2001@gmail.com-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:elhan.salaji2001@gmail.com) | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/elhan-salaji-92525b283) |
 | **Jan Kammerer** | [![HdM Mail](https://img.shields.io/badge/HdM-jk305@hdm--stuttgart.de-005B9F?style=flat-square)](mailto:jk305@hdm-stuttgart.de) | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/jan-christian-kammerer-a51280363/) |
@@ -17,3 +58,10 @@ A Texas Instruments IWR6843AOP radar sensor detects movement and position, a Ras
 | **Thu Duong** | [![HdM Mail](https://img.shields.io/badge/HdM-td057@hdm--stuttgart.de-005B9F?style=flat-square)](mailto:td057@hdm-stuttgart.de) | |
 | **Rafail Borowski**| [![HdM Mail](https://img.shields.io/badge/HdM-rb103@hdm--stuttgart.de-005B9F?style=flat-square)](mailto:rb103@hdm-stuttgart.de) | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/rafail-borowski-4a52b4347/) |
 
+## How this wiki is organized
+
+- **Architecture**: the [system design](Architecture) and the [decisions](Architecture-Decision-Records) behind it.
+- **Development**: [requirements](Requirements), the [Git workflow](Git-Workflow), [coding guidelines](Coding-Guidelines), [testing](Testing), and the [CI/CD pipeline](CI-CD).
+- **Reference**: the [API](API-Reference), the [data model](Data-Model), and the [concurrency model](Concurrency).
+- **Operations**: how to [run it locally](Local-Development) and how it is [deployed](Deployment).
+- **Project**: the [AI tooling account](AI-Tool-Usage), the [roadmap and known issues](Roadmap-and-Known-Issues), and external [resources](Resources).
