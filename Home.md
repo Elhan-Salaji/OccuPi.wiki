@@ -1,8 +1,12 @@
 # OccuPi
 
+[![Backend CI](https://github.com/Elhan-Salaji/OccuPi/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/Elhan-Salaji/OccuPi/actions/workflows/backend-ci.yml)
+[![Frontend CI](https://github.com/Elhan-Salaji/OccuPi/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/Elhan-Salaji/OccuPi/actions/workflows/frontend-ci.yml)
+[![Build & Push Images](https://github.com/Elhan-Salaji/OccuPi/actions/workflows/images.yml/badge.svg)](https://github.com/Elhan-Salaji/OccuPi/actions/workflows/images.yml)
+
 OccuPi counts how many people are in a room without recording who they are. A millimetre-wave radar sensor sees movement and position, a Raspberry Pi turns each radar frame into a single number (the headcount), and a web dashboard shows the live and historical occupancy of rooms at HdM Stuttgart. No camera, no microphone, no personal data leaves the sensor.
 
-**Production:** https://occupi.mi.hdm-stuttgart.de (reachable from the HdM network or VPN).
+**Production:** https://occupi.mi.hdm-stuttgart.de (reachable from the HdM network or VPN). **New here?** Start with [Getting Started](Getting-Started).
 
 ## How it works
 
@@ -58,10 +62,11 @@ The [Architecture](Architecture) page expands this into context, container, and 
 | **Thu Duong** | [![HdM Mail](https://img.shields.io/badge/HdM-td057@hdm--stuttgart.de-005B9F?style=flat-square)](mailto:td057@hdm-stuttgart.de) | |
 | **Rafail Borowski**| [![HdM Mail](https://img.shields.io/badge/HdM-rb103@hdm--stuttgart.de-005B9F?style=flat-square)](mailto:rb103@hdm-stuttgart.de) | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/rafail-borowski-4a52b4347/) |
 
-## How this wiki is organized
+## Explore the wiki
 
-- **Architecture**: the [system design](Architecture) and the [decisions](Architecture-Decision-Records) behind it.
-- **Development**: [requirements](Requirements), the [Git workflow](Git-Workflow), [coding guidelines](Coding-Guidelines), [testing](Testing), and the [CI/CD pipeline](CI-CD).
-- **Reference**: the [API](API-Reference), the [data model](Data-Model), and the [concurrency model](Concurrency).
-- **Operations**: how to [run it locally](Local-Development) and how it is [deployed](Deployment).
-- **Project**: the [AI tooling account](AI-Tool-Usage), the [roadmap and known issues](Roadmap-and-Known-Issues), and external [resources](Resources).
+- **Start here**: [Getting Started](Getting-Started) for a quick run-through.
+- **Architecture**: the [design](Architecture), the [decisions](Architecture-Decision-Records), the [data model](Data-Model), and the [concurrency model](Concurrency).
+- **Reference**: the [API](API-Reference), the [hardware and sensor setup](Hardware-Setup), and the [glossary](Glossary).
+- **Development**: [requirements](Requirements), [local setup](Local-Development), the [Git workflow](Git-Workflow), [coding guidelines](Coding-Guidelines), [testing](Testing), and [contributing](Contributing).
+- **Operations**: [deployment](Deployment), the [CI/CD pipeline](CI-CD), and [FAQ & troubleshooting](FAQ-and-Troubleshooting).
+- **Project & policies**: [privacy & GDPR](Privacy-and-GDPR), the [AI tooling account](AI-Tool-Usage), the [roadmap](Roadmap-and-Known-Issues), and [resources](Resources).

@@ -1,29 +1,36 @@
-### OccuPi
+### 📡 OccuPi
+*Room occupancy, privately.*
 
-**Overview**
-- [Home](Home)
+[🏠 **Home**](Home) · [🚀 **Getting Started**](Getting-Started)
 
-**Architecture**
+---
+
+**🏛️ Architecture**
 - [Architecture](Architecture)
-- [Architecture Decision Records](Architecture-Decision-Records)
-
-**Development**
-- [Requirements](Requirements)
-- [Git Workflow](Git-Workflow)
-- [Coding Guidelines](Coding-Guidelines)
-- [Testing](Testing)
-- [CI/CD](CI-CD)
-
-**Reference**
-- [API Reference](API-Reference)
+- [Decision Records (ADR)](Architecture-Decision-Records)
 - [Data Model](Data-Model)
 - [Concurrency](Concurrency)
 
-**Operations**
-- [Local Development](Local-Development)
-- [Deployment](Deployment)
+**📖 Reference**
+- [API Reference](API-Reference)
+- [Hardware & Sensor Setup](Hardware-Setup)
+- [Glossary](Glossary)
 
-**Project**
+**💻 Development**
+- [Requirements](Requirements)
+- [Local Development](Local-Development)
+- [Git Workflow](Git-Workflow)
+- [Coding Guidelines](Coding-Guidelines)
+- [Testing](Testing)
+- [Contributing](Contributing)
+
+**🚀 Operations**
+- [Deployment](Deployment)
+- [CI/CD](CI-CD)
+- [FAQ & Troubleshooting](FAQ-and-Troubleshooting)
+
+**🔐 Project & Policies**
+- [Privacy & GDPR](Privacy-and-GDPR)
 - [AI Tool Usage](AI-Tool-Usage)
 - [Roadmap & Known Issues](Roadmap-and-Known-Issues)
 - [Resources](Resources)
