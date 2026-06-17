@@ -72,10 +72,4 @@ Keycloak owns and manages this database (users, sessions, the realm). The Postgr
 
 ## Privacy and GDPR
 
-The model is built so that personal data never reaches storage.
-
-- The radar produces a point cloud on the sensor. Clustering and counting happen there. Only a number leaves the edge.
-- A stored measurement is a count, a room id, a sensor id, and a time. None of those identifies a person.
-- No raw radar data, image, or audio is transmitted or stored.
-
-This satisfies the GDPR requirement to hold no raw sensor data and no personally identifiable information. See the [Requirements](Requirements) page.
+The stored model holds a count, a room id, a sensor id, and a time. None of it identifies a person, because the radar's point cloud never leaves the sensor and no image or audio is ever transmitted or stored. The full account is on the [Privacy & GDPR](Privacy-and-GDPR) page.
