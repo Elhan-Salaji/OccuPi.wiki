@@ -4,4 +4,4 @@
 * Decision:
   * Raspberry Pi:
   * Backend: Java, Spring Boot, Java SDK 21
-  * Frontend: JavaScript
+  * Frontend: TypeScript
