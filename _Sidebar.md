@@ -1,22 +1,22 @@
-### 📡 OccuPi
+### OccuPi
 *Room occupancy, privately.*
 
-[🏠 **Home**](Home) · [🚀 **Getting Started**](Getting-Started)
+[**Home**](Home) · [**Getting Started**](Getting-Started)
 
 ---
 
-**🏛️ Architecture**
+**Architecture**
 - [Architecture](Architecture)
 - [Decision Records (ADR)](Architecture-Decision-Records)
 - [Data Model](Data-Model)
 - [Concurrency](Concurrency)
 
-**📖 Reference**
+**Reference**
 - [API Reference](API-Reference)
 - [Hardware & Sensor Setup](Hardware-Setup)
 - [Glossary](Glossary)
 
-**💻 Development**
+**Development**
 - [Requirements](Requirements)
 - [Local Development](Local-Development)
 - [Git Workflow](Git-Workflow)
@@ -24,12 +24,12 @@
 - [Testing](Testing)
 - [Contributing](Contributing)
 
-**🚀 Operations**
+**Operations**
 - [Deployment](Deployment)
 - [CI/CD](CI-CD)
 - [FAQ & Troubleshooting](FAQ-and-Troubleshooting)
 
-**🔐 Project & Policies**
+**Project & Policies**
 - [Privacy & GDPR](Privacy-and-GDPR)
 - [AI Tool Usage](AI-Tool-Usage)
 - [Roadmap & Known Issues](Roadmap-and-Known-Issues)
