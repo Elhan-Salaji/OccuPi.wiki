@@ -68,4 +68,4 @@ Which directory you start decides the environment. There are no overlays to comb
 - **Reference**: the [API](API-Reference), the [hardware and sensor setup](Hardware-Setup), and the [glossary](Glossary).
 - **Development**: [requirements](Requirements), [local setup](Local-Development), the [Git workflow](Git-Workflow), [coding guidelines](Coding-Guidelines), [testing](Testing), and [contributing](Contributing).
 - **Operations**: [deployment](Deployment), the [CI/CD pipeline](CI-CD), and [FAQ & troubleshooting](FAQ-and-Troubleshooting).
-- **Project & policies**: [privacy & GDPR](Privacy-and-GDPR), the [AI tooling account](AI-Tool-Usage), the [roadmap](Roadmap-and-Known-Issues), and [resources](Resources).
+- **Project & policies**: the [project documentation](Project-Documentation) and [reflections](Reflection), [privacy & GDPR](Privacy-and-GDPR), the [AI tooling account](AI-Tool-Usage), the [roadmap](Roadmap-and-Known-Issues), and [resources](Resources).

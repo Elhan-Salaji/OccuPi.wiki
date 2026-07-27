@@ -30,6 +30,8 @@
 - [FAQ & Troubleshooting](FAQ-and-Troubleshooting)
 
 **Project & Policies**
+- [Project Documentation](Project-Documentation)
+- [Reflection](Reflection)
 - [Privacy & GDPR](Privacy-and-GDPR)
 - [AI Tool Usage](AI-Tool-Usage)
 - [Roadmap & Known Issues](Roadmap-and-Known-Issues)
