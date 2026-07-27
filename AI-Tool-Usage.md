@@ -1,60 +1,47 @@
 # AI Tool Usage
 
-An honest account of how the team used AI coding assistants on OccuPi: where they helped, where they got things wrong, and how we kept responsibility for the code. This is a working record, not a disclaimer.
+An account of how we used AI tools on OccuPi: which tool for which task, what we let it do, what it got wrong, and which habits we built around it.
 
-## Which tool
+## Which tools, and for what
 
-The team used **Claude**, mostly through **Claude Code**, the CLI that runs in the terminal with access to the repository. No other assistant was part of the workflow.
+We worked with Claude, mostly through Claude Code, the CLI that runs in the terminal and has access to the repository. For quick questions away from the code we also used web chats.
 
-That choice shaped how the tool was used. A browser chat gets pasted snippets and answers about code it cannot see. Claude Code reads the actual files, runs the tests, and starts the stack, so a wrong claim about our code can be checked against our code in the same session. Most of the errors listed further down were caught that way rather than in review.
+That choice changed the working relationship more than we expected. A browser chat only knows what you paste into it, so it answers about a version of your code that lives in the prompt. Claude Code reads the actual files, runs the test suite, and starts the Docker stack, so a claim about our code can be checked against our code in the same session. Most of the mistakes further down were caught that way rather than in review, and several of them would have survived a browser conversation.
 
-| Area | What the assistant did |
-| :--- | :--- |
-| Backend | Drafted DTOs, controller skeletons, repository interfaces, and first versions of test classes |
-| Tests | Produced the arrange-act-assert scaffolding; we added the boundary and failure cases |
-| Infrastructure | Drafted Compose stacks, the Nginx vhost, the GitHub Actions workflows, and Keycloak realm settings |
-| Edge | Helped with the TLV parsing details and the threading around the send queue |
-| Documentation | Drafted README sections, ADRs, and these wiki pages, then edited for accuracy |
-| Debugging | Read stack traces and failing tests, especially around Spring Boot 4 changes |
+## How we used it while writing code
 
-Who used it for which part of the work belongs in each person's own account on the [Reflection](Reflection) page, not in a table someone else fills in.
+We treated the tool as a tutor that happens to be available at two in the morning. That helps most when you are reading rather than writing: understanding what a teammate's class does, working out why a test fails, or getting a second opinion on an error message that says little. Asking costs nothing and nobody has to be awake for it.
 
-## Where assistants helped
+We tried not to paste generated code straight in. Taking a working block you do not understand buys an hour today and costs a day the first time it breaks, and on a graded project the point is to learn the stack, not to ship the most code. So the rule we settled on: implement what you can explain. If we could not explain it, we asked until we could, or wrote it ourselves.
 
-- **Boilerplate and scaffolding.** DTOs, Lombok-annotated models, controller skeletons, and repository interfaces follow a repeating shape. An assistant drafted these quickly, and we adjusted the fields and contracts by hand.
-- **Tests.** Generating the first version of a test class (arrange, act, assert with Mockito) was faster with assistance. We then added the boundary and failure cases that matter, like the `403` for a non-admin, the empty-forecast case, and the unresolved-device path through ingestion.
-- **Configuration.** Docker Compose stacks, the Nginx reverse-proxy rules, the GitHub Actions workflows, and the Keycloak realm settings are fiddly and easy to get subtly wrong. Assistants helped draft them, and we verified each against a running stack.
-- **Documentation.** Drafts of these wiki pages, the diagrams, and the README started with assistance and were edited for accuracy and tone.
-- **Debugging and review.** Pasting a stack trace or a failing test often surfaced the cause faster, especially around Spring Boot 4 changes.
+The exception is bulk work with no thinking in it. Generating test data is the clearest case, and OccuPi has more of that than most projects: the simulated Pi fleet in `docker/local/mock/` and the demo seed in `deploy/seed-demo-data.py` exist to produce realistic occupancy curves, over-capacity spikes, gaps in the history, and a room whose last reading is three days old. Shaping that by hand would have taken days and taught us nothing. Scaffolding falls in the same category: DTOs, controller skeletons, the arrange-act-assert frame of a test class. We wrote the boundary and failure cases ourselves, because those are the ones that catch bugs.
 
-## How we used them
+## Documentation and research
 
-The workflow stayed the same regardless of the tool: an assistant produced a draft, a team member read it line by line, and nothing merged without passing the tests and CI. We treated assistant output as a suggestion from a fast but unreliable colleague, never as finished work.
+For documentation we wrote the first draft ourselves, often as half-finished notes rather than sentences, and used the tool to suggest a structure or a different phrasing. Working from our own rough version keeps the content ours and the text readable. Starting from a generated draft tends to produce something that sounds fluent and says nothing.
+
+For research we looked at the official documentation first. That habit came from being burned: an assistant will answer a question about a database's internals with the same confidence whether or not it knows the answer. When the documentation stayed unclear, asking helped us find the right term to search for, which was often the actual blocker.
 
 ## Where it went wrong
 
-The failures clustered around things the assistant could not verify against our actual code, our exact dependency versions, or a running system.
+The failures clustered around things the tool could not check against our code, our dependency versions, or a running system.
 
-- **Invented structure.** A project handoff drafted with assistance described backend packages, `occupancy/` and `sensor/`, that did not exist at the time. The real layout then split that work across `receiver/`, `database/`, and `provider/`. A code audit caught it by reading the source. A reader who trusted the document would have looked for files that were never there. The irony is that the team later refactored to almost exactly the described shape, for its own reasons (#307), which does not make the document any less wrong when it was written: it described a codebase nobody had built yet.
-- **Hallucinated or outdated APIs.** Spring Boot 4 moved the test slices into separate modules and ships Jackson 3. Assistants trained on older versions suggested imports and annotations that no longer apply. The compiler and the tests caught these.
-- **Plausible but wrong config.** Suggested Keycloak and Nginx settings often looked right and failed in subtle ways: a health endpoint moving under `/auth`, a JWKS host mismatch, a realm that refuses plain HTTP because `sslRequired` was left at the server value. Only testing against the running stack exposed them.
-- **Confident answers about a database's internals.** InfluxDB 3 Core does not compact its parquet files and refuses queries that would open too many. No assistant warned us. We found both limits after the dashboard broke and, separately, after an unbounded query took the server down (#273, #294). Behaviour that is not in the training data does not become uncertain in the answer; it just goes unmentioned.
+A project handoff drafted with assistance described backend packages, `occupancy/` and `sensor/`, that did not exist. The real layout split that work across `receiver/`, `database/`, and `provider/`. A code audit caught it by reading the source. Anyone trusting that document would have gone looking for files nobody had written. We later refactored to almost exactly the described shape for our own reasons (#307), which does not make the document less wrong when it was written.
 
-The pattern: assistants are confident, and confidence is not correctness. Every wrong answer above looked reasonable.
+Spring Boot 4 moved the test slices into separate modules and ships Jackson 3. Suggestions based on older versions kept arriving, and the compiler rejected them. Keycloak and Nginx settings were worse, because they compile fine and fail in ways that look like something else: a health endpoint moving under `/auth`, a JWKS host mismatch, a realm refusing plain HTTP because `sslRequired` was left at the server value. Only running the stack exposed those.
 
-## Our responsibility
+The most expensive gap was silence. InfluxDB 3 Core never compacts its parquet files and refuses queries that would open too many of them. Nothing warned us. We found both limits the hard way, once when an unbounded query pinned the server's CPU and took the machine down including SSH (#273), and once when the dashboard broke as soon as enough history existed (#294). Every read-window cap in the backend traces back to those two days. A tool that does not know something does not say so; it says something else.
 
-The code is the team's. We own every line, including the lines an assistant drafted.
+## What we got out of it, and what it cost
 
-- **Review.** A person read and understood every change before it merged.
-- **Tests as the safety net.** The backend is built test-first, so a wrong suggestion that compiles still has to pass real tests. The InfluxDB integration test, for instance, caught a time-conversion bug that mocked code had hidden.
-- **Verification against reality.** A full audit ran the stack and checked the system's real behaviour against what the documents claimed, which is how the invented packages were found. The same habit produced the rule that a claim from a device is not trusted until the backend resolves it.
-- **No hidden attribution.** Commits, pull requests, and this wiki carry no AI co-author trailers. The work stands as ours.
+The speed-up on mechanical work was real, and so was the speed-up on unfamiliar APIs, where the useful part was usually the vocabulary rather than the code. Instant feedback shortened the loop between writing something wrong and finding out.
 
-## Potential and risk, in short
+The risks are the mirror image. Having a tutor at hand makes it easier not to ask a teammate, which is worse for the project than a slow answer would have been. Late at night the temptation to accept working code you have not read is strongest exactly when your judgement is weakest. And a confident wrong answer costs more than no answer, because you stop looking.
 
-The potential is speed on mechanical work and a faster path through unfamiliar APIs. The risk is misplaced trust: an assistant will invent a package, an endpoint, or a config value with the same confidence it uses for correct ones, and it stays silent about the operational limits it never learned. Tests, review, and checking against a running system are what make the speed safe to use.
+Our defences ended up being ordinary engineering. A person read every change before it merged. The backend is built test-first, so a wrong suggestion that compiles still has to pass real tests, and an InfluxDB integration test caught a time-conversion bug that mocked code had hidden. When a document and the code disagreed, we ran the system and believed the system. We also kept prompts specific rather than firing off vague questions repeatedly, which is both more effective and less wasteful, given that every query has an energy cost we do not see.
 
-## In one paragraph
+Commits, pull requests, and this wiki carry no AI co-author trailers. The work is ours, including the parts an assistant drafted.
 
-The team used Claude, mostly through Claude Code in the terminal, for scaffolding, first test drafts, container and CI configuration, documentation drafts, and debugging. It saved real time on mechanical and repetitive work and on unfamiliar APIs. It also invented a package layout that did not exist, suggested Spring Boot APIs from older versions, produced Keycloak and Nginx settings that looked right and failed in subtle ways, and said nothing about the InfluxDB limits that later took the server down. Every line it wrote was read by a person before it merged, the test suite had to pass, and the running system was the final arbiter. The code is ours, including the parts an assistant drafted.
+## In short
+
+We used Claude, mostly Claude Code in the terminal, for scaffolding, test data, first drafts of documentation and configuration, and as a tutor for reading code and debugging. It saved real time on repetitive work. It also invented a package layout, suggested outdated framework APIs, produced plausible configuration that failed in subtle ways, and stayed quiet about the storage limits that later took our server down. We implemented what we could explain, reviewed everything by hand, and let the test suite and the running system settle disagreements.
