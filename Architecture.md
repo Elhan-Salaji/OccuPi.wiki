@@ -163,11 +163,7 @@ The backend validates the JWT against Keycloak's JWKS endpoint (`jwk-set-uri`) r
 
 ## Reading around InfluxDB's limits
 
-Two constraints shape the read path, and both cost the team an outage before they were understood.
-
-**The latest value per room** comes from InfluxDB's in-memory last value cache, which the backend creates at startup. A plain "newest row per room" scan over the parquet files once pinned the CPU of the single-core server and took the whole machine down, SSH included (#273). The scan survives as a short fallback (`occupancy.latest-fallback-days`, two days) for rooms the cache lost across an InfluxDB restart.
-
-**Every client-controlled window is bounded.** InfluxDB 3 Core writes a new parquet file per table every ten minutes and never compacts them, then refuses a query that would open more files than `--query-file-limit` allows. Both stacks raise that limit to 10,000, and the backend caps history and forecast at 168 hours and the week pattern at 8 weeks. The two belong together: raise a window cap and you have to redo the file arithmetic (#294). The room-detail reads also sit behind short-lived Caffeine caches, since every viewer of a room gets the same series (#280).
+InfluxDB 3 Core shaped the read path more than any design choice did: it never compacts its parquet files, and it refuses queries that would open too many. So the latest value per room comes from an in-memory cache rather than a scan, and every client-controlled window has a hard cap. Both rules exist because the team broke the server without them. [Data Model](Data-Model#last-value-caches) has the mechanics and the numbers.
 
 ## Modularization and dependencies
 

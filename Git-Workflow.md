@@ -51,6 +51,28 @@ Example: `add: rooms list page with occupancy table #46`.
 
 A GitHub Actions job runs `.github/scripts/check_commits.py` on every push outside `main` and fails the build on a message that breaks the format. Merge commits, reverts, and the initial commit are exempt. Malformed history gets caught before review, not after.
 
+## Before you open a pull request
+
+Run the checks for the areas you touched. CI runs all of them anyway, and a red pipeline blocks the merge.
+
+```bash
+cd backend && ./mvnw test                    # backend
+cd frontend && npm run lint && npm run build # frontend
+cd raspberry && python -m pytest             # Pi sender
+cd docker/local/mock && python -m pytest     # mock fleet
+```
+
+Then check the pull request itself:
+
+- [ ] One logical change, linked to its issue with `Closes #<issue>`.
+- [ ] Branch named `type/short-description-#issue`, based on `develop`.
+- [ ] Commits follow the format and were pushed one at a time.
+- [ ] Tests added or updated for new behaviour; see [Testing](Testing).
+- [ ] CHANGELOG updated under `[Unreleased]`, unless nothing user-visible changed.
+- [ ] Labels and assignee set; issue task boxes ticked.
+
+New here? [Local Development](Local-Development) gets your machine running and [Coding Guidelines](Coding-Guidelines) shows the conventions your code should match.
+
 ## Tags, versioning, and changelog
 
 - **Tags** use SemVer (`vMAJOR.MINOR.PATCH`). `v0.0.1` marks an early retro-state; `v0.1.0` is the first full release, with backend, frontend, Keycloak auth, the Pi pipeline, and the containerized deployment live on the HdM server.

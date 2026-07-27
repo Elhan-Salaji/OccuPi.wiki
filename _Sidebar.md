@@ -22,7 +22,6 @@
 - [Git Workflow](Git-Workflow)
 - [Coding Guidelines](Coding-Guidelines)
 - [Testing](Testing)
-- [Contributing](Contributing)
 
 **Operations**
 - [Deployment](Deployment)

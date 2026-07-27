@@ -16,15 +16,9 @@ cd OccuPi/docker/local
 docker compose up -d --build
 ```
 
-The first start builds the backend and frontend and pulls the rest, which takes a few minutes. After that the dashboard at **http://localhost:3000** shows live occupancy per room without a single click. You need no sensor and no hardware: a simulated Pi fleet in `docker/local/mock/` sends immediately, and the backend seeds the matching rooms into PostgreSQL at startup.
+The first start builds the backend and frontend and pulls the rest, which takes a few minutes. After that the dashboard at **http://localhost:3000** shows live occupancy per room without a single click. You need no sensor and no hardware: a simulated Pi fleet sends immediately, and the backend seeds the matching rooms into PostgreSQL at startup.
 
-The one value worth touching is `MOCK_ROOMS` in the committed `docker/local/.env`:
-
-```
-MOCK_ROOMS=006:20,011:15,137:30
-```
-
-Each `roomId:capacity` pair produces one virtual Pi (`mock-pi-<roomId>`) with its own occupancy curve, and the same list drives the room seed. The [Local Development](Local-Development) page covers ports, the auth flip, running services from source, and the sensor registry walkthrough.
+[Local Development](Local-Development) takes it from here: the ports, the `MOCK_ROOMS` setting that decides which rooms exist, running the backend or frontend from source, and how to try the sensor registry.
 
 ## Where to go next
 
@@ -33,7 +27,7 @@ Each `roomId:capacity` pair produces one virtual Pi (`mock-pi-<roomId>`) with it
 | Understand the design | [Architecture](Architecture), [Data Model](Data-Model) |
 | Call the API | [API Reference](API-Reference) |
 | Set up the sensor and Pi | [Hardware & Sensor Setup](Hardware-Setup) |
-| Contribute code | [Contributing](Contributing), [Coding Guidelines](Coding-Guidelines), [Testing](Testing) |
+| Contribute code | [Git Workflow](Git-Workflow), [Coding Guidelines](Coding-Guidelines), [Testing](Testing) |
 | Deploy or operate the server | [Deployment](Deployment), [CI/CD](CI-CD) |
 | Fix something that broke | The README's troubleshooting section, then [Local Development](Local-Development) or [Deployment](Deployment) |
 | Know what data we keep | [Privacy & GDPR](Privacy-and-GDPR) |

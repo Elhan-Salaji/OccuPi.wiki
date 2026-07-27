@@ -184,11 +184,4 @@ Re-run it before every demo. The shaped last values age out of the seven-day loo
 
 ## Hardening still open
 
-Tracked in the Security Hardening milestone, summarized on [Roadmap & Known Issues](Roadmap-and-Known-Issues):
-
-- The `/ws` ingestion endpoint is unauthenticated (#251), and inbound messages are not rate-limited (#252).
-- JPA runs `ddl-auto=update`; move to `validate` plus Flyway migrations (#261).
-- Make the secured profile the default so `dev` must be explicit (#151).
-- Run the backend container as a non-root user (#152).
-- Add Nginx security headers and pin TLS protocols (#187, #262).
-- Switch the frontend login from the password grant to Authorization Code with PKCE (#254).
+The server runs with several known weak spots, the largest being that `/ws` accepts ingestion from anyone who can reach it. The full list lives in the Security Hardening milestone and on [Roadmap & Known Issues](Roadmap-and-Known-Issues#security-hardening).

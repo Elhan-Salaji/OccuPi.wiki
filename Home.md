@@ -66,6 +66,6 @@ Which directory you start decides the environment. There are no overlays to comb
 - **Start here**: [Getting Started](Getting-Started) for a quick run-through.
 - **Architecture**: the [design](Architecture), the [decisions](Architecture-Decision-Records), the [data model](Data-Model), and the [concurrency model](Concurrency).
 - **Reference**: the [API](API-Reference), the [hardware and sensor setup](Hardware-Setup), and the [glossary](Glossary).
-- **Development**: [requirements](Requirements), [local setup](Local-Development), the [Git workflow](Git-Workflow), [coding guidelines](Coding-Guidelines), [testing](Testing), and [contributing](Contributing).
+- **Development**: [requirements](Requirements), [local setup](Local-Development), the [Git workflow](Git-Workflow), [coding guidelines](Coding-Guidelines), and [testing](Testing).
 - **Operations**: [deployment](Deployment) and the [CI/CD pipeline](CI-CD).
 - **Project & policies**: the [reflections](Reflection), [privacy & GDPR](Privacy-and-GDPR), the [AI tooling account](AI-Tool-Usage), the [roadmap](Roadmap-and-Known-Issues), and [resources](Resources).
