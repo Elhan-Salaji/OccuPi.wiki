@@ -12,12 +12,14 @@ A stored measurement holds four things:
 
 | Field | Example | Personal? |
 | :--- | :--- | :--- |
-| `roomId` | `room-101` | No, it names a room |
-| `sensorId` | `sensor-01` | No, it names a device |
+| `roomId` | `137` | No, it names a room |
+| `sensorId` | `pi-bibliothek` | No, it names a device |
 | `count` | `12` | No, a headcount is not a person |
 | `timestamp` | `2026-06-17T10:00:00Z` | No |
 
 A count of twelve people in a room at ten o'clock identifies nobody. There is no way to walk that number back to an individual, because the data that could do so never left the sensor.
+
+Alongside those, the system stores Pi health metrics (CPU, memory, queue depth, throughput) per `sensorId`, and a registry row per device with its claimed room, its admin assignment, and when it was last seen. All of it describes hardware, not people.
 
 ## What the system does not collect
 
@@ -32,28 +34,31 @@ A count of twelve people in a room at ten o'clock identifies nobody. There is no
 - **No personal data stored.** The measurements hold no personally identifiable information, so the heavy obligations around personal data do not attach to the occupancy store.
 - **Data minimisation.** The system keeps a count and nothing more, which is the least it needs to do its job.
 - **Privacy by design and by default.** Anonymisation happens at the edge, before transmission, as the default and only path.
-- **Encrypted transport.** Production traffic runs over HTTPS, and the sensor stream runs over a secured WebSocket.
-- **Access control.** The dashboard sits behind Keycloak, which federates the HdM LDAP. Room management needs the `admin` role.
-- **Network isolation.** InfluxDB and PostgreSQL have no public port; only the host Nginx is exposed. See [Deployment](Deployment).
+- **Encrypted transport.** Production traffic runs over HTTPS, and the sensor stream runs over WSS through the same Nginx endpoint.
+- **Access control.** The dashboard sits behind Keycloak, which federates the HdM LDAP. Room and sensor management needs the `admin` role, enforced at the URL level and again on the controller method.
+- **Network isolation.** InfluxDB, PostgreSQL, and Grafana bind to `127.0.0.1` on the server; only the host Nginx is exposed. See [Deployment](Deployment).
 
 ## Where data lives
 
 | Store | Contents | Personal data |
 | :--- | :--- | :--- |
-| InfluxDB | Occupancy counts and Pi metrics | None |
-| PostgreSQL (`occupi`) | Room metadata (name, building, floor, capacity) | None |
+| InfluxDB | Occupancy counts and Pi health metrics | None |
+| PostgreSQL (`occupi`) | Room metadata and the sensor registry | None |
 | PostgreSQL (`keycloak`) | Keycloak's own user and session data | Managed by Keycloak; OccuPi stores no passwords |
 
 The [Data Model](Data-Model) page describes the exact schemas.
 
 ## Authentication data
 
-OccuPi stores no credentials. Keycloak handles login and federates the existing HdM LDAP, so the project never holds a password. Tokens are validated statelessly against Keycloak's public keys; see [Architecture](Architecture).
+OccuPi stores no credentials. Keycloak handles login and federates the existing HdM LDAP read-only, so the project never holds a password. Tokens are validated statelessly against Keycloak's public keys; see [Architecture](Architecture).
+
+The frontend currently obtains its token through the OAuth2 password grant, which means the user's credentials pass through the app on their way to Keycloak. Moving to Authorization Code with PKCE, so the password only ever reaches Keycloak's own login page, is tracked in #254. The token is kept in `localStorage` today, which #256 addresses.
 
 ## Open items
 
-These hardening steps are tracked on [Roadmap & Known Issues](Roadmap-and-Known-Issues):
+These hardening steps are tracked in the Security Hardening milestone and summarized on [Roadmap & Known Issues](Roadmap-and-Known-Issues):
 
-- A retention policy for the occupancy time series (how long counts are kept).
-- Token authentication on InfluxDB (today it is network-isolated but unauthenticated).
-- A token on the `/ws` ingestion endpoint so only the Pi can write.
+- A retention policy for the occupancy time series. Nothing expires today.
+- Authentication on the `/ws` ingestion endpoint so only a known device can write (#251), plus validation and rate limiting on inbound messages (#252).
+- InfluxDB authentication in every environment (#260). The server stack already runs with token auth; the local stack runs without it, with the port bound to your machine only.
+- Authorization Code with PKCE instead of the password grant (#254), and getting the JWT out of `localStorage` (#256).
