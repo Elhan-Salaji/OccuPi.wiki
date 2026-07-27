@@ -1,5 +1,3 @@
-# OccuPi
-
 OccuPi counts how many people are in a room without recording who they are. A millimetre-wave radar sensor sees movement and position, a Raspberry Pi turns each radar frame into a single number (the headcount), and a web dashboard shows the live and historical occupancy of rooms at HdM Stuttgart. No camera, no microphone, no personal data leaves the sensor.
 
 **Production:** https://occupi.mi.hdm-stuttgart.de (reachable from the HdM network or VPN). **New here?** Start with [Getting Started](Getting-Started).
