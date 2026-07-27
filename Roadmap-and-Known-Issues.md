@@ -70,7 +70,7 @@ The biggest open block, opened as one audit (#263) and split into individual iss
 | SQL via string interpolation | The occupancy, metrics, and forecast queries build SQL with the room or sensor id; a charset guard limits it, but bound parameters would be safer | #149 |
 | No frontend tests | Lint and the `tsc` type check are the only automated gates on the SPA | test gap |
 | No metrics integration test | Occupancy, chart, and forecast have Testcontainers tests against a real InfluxDB; the metrics pipeline does not | test gap |
-| InfluxDB file limit is a shared constraint | Every read window cap and `--query-file-limit 10000` depend on each other; widening one without redoing the file arithmetic breaks the dashboard | #294 |
+| InfluxDB file limit is a shared constraint | Every read window cap and `--query-file-limit 10000` depend on each other; widening one without redoing the file arithmetic breaks the dashboard | by design, background in #294 |
 
 ## What we would do differently
 

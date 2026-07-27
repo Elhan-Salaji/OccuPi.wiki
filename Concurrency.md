@@ -29,8 +29,40 @@ Before any of this starts, `config.validate()` aborts the process when `ROOM_ID`
 
 - **HTTP requests.** The servlet container runs each request on a worker thread from its pool, so dashboard reads run in parallel. The read path (REST) and the write path (STOMP ingestion) are independent, so a burst of sensor traffic does not block user requests.
 - **STOMP broker.** The in-memory simple broker uses a single-thread `ThreadPoolTaskScheduler` for heartbeats. Incoming messages route to `@MessageMapping` handlers (`Receiver`, `MetricsReceiver`), and each occupancy message is broadcast to `/topic/occupancy` for the browsers.
-- **Storage.** Occupancy and metrics writes append to InfluxDB. Room metadata and registry writes go through JPA to PostgreSQL.
-- **Shared caches.** The sensor registry caches resolved room assignments, and the room-detail reads (history, forecast, week pattern) sit behind Caffeine caches with per-endpoint TTLs. Both are read by many request threads at once, and both use thread-safe cache implementations rather than manual locking.
+- **Storage.** Occupancy and metrics points reach InfluxDB through the write buffer below. Room metadata and registry writes go through JPA to PostgreSQL.
+
+### The write buffer
+
+Ingestion never writes to InfluxDB on the calling thread. `OccupancyService.recordOccupancy` drops the point into a `ConcurrentLinkedQueue` and returns, and a scheduled task drains that queue every second (`occupancy.flush-interval-ms`) in batches of at most 500 points.
+
+```mermaid
+flowchart LR
+    stomp["STOMP handler threads\n(many)"] -->|"offer"| buf[("ConcurrentLinkedQueue\nwrite buffer")]
+    buf -->|"drain every 1s\nbatches of 500"| flush["@Scheduled flushBuffer"]
+    flush --> influx[("InfluxDB")]
+    shut["@PreDestroy"] -.->|"final drain"| flush
+```
+
+One write per incoming message cannot keep up once many rooms report at once, so the cheap in-memory hand-off is decoupled from the batched write. A failing batch does not lose the rest: the flush retries each point individually, and it never throws, so one invalid point cannot stop the loop. `@PreDestroy` drains whatever is left on a graceful shutdown.
+
+### Registry state
+
+`SensorRegistryServiceImpl` sits on the hot path, one lookup per message per Pi, and keeps four pieces of shared state, all lock-free:
+
+| State | Type | Purpose |
+| :--- | :--- | :--- |
+| Resolved assignments | Caffeine cache | One lookup per message; the entry remembers the claim it was computed for, so a Pi restart with the same claim never touches PostgreSQL |
+| `pendingSeen` | `ConcurrentHashMap` | Buffered `lastSeen` timestamps, flushed on a schedule (default every 60 s) |
+| `drops` | `ConcurrentHashMap` of `AtomicLong` | Points discarded per unresolved device, with the window start |
+| `lastWarnAt` | `ConcurrentHashMap` | Rate-limits the warning log to one per device per minute |
+
+Unresolved devices are never cached. That keeps the error case cheap (one lookup per second per misconfigured Pi) and lets it heal by itself: the moment the room exists or an admin assigns one, the next message resolves. The cost is a documented backstop, since deleting a room can leave a resolved entry stale for at most the cache TTL (`OCCUPI_SENSOR_CACHE_TTL_SECONDS`, default 60).
+
+The `lastSeen` flush uses the same reasoning as the occupancy buffer: at one message per second per Pi, writing a timestamp per message would hammer PostgreSQL for no benefit. A failed flush stays local, and the next one carries the newer timestamp anyway.
+
+### Read caches
+
+The room-detail reads sit behind Caffeine caches with per-endpoint TTLs: history 60 s, forecast 600 s, week pattern 1800 s, bounded at 2000 entries. Every viewer of a room gets an identical series, so repeated and concurrent requests collapse onto one query and stay off the CPU-capped InfluxDB (#280).
 
 ## Shared state and risks
 
@@ -40,7 +72,10 @@ Before any of this starts, `config.validate()` aborts the process when `ROOM_ID`
 | Memory growth under backpressure | Pi queue | Bounded at 100 frames; oldest dropped when full |
 | Lost update | Occupancy data | Append-only time series, no read-modify-write, so no update to lose |
 | Lost update | Room metadata (Postgres) | Admin edits are rare; last write wins, which is acceptable for static metadata |
+| Points lost on shutdown | Backend write buffer | `@PreDestroy` drains the queue before the context closes |
+| One bad point blocking the batch | Backend write buffer | A failed batch is retried point by point, and the flush never throws |
 | Stale room assignment | Registry cache | TTL as a backstop plus explicit invalidation on an admin change; unresolved devices are never cached |
+| Log flooding from a misconfigured Pi | Registry warnings | `lastWarnAt` limits the warning to one per device per minute |
 | Deadlock | Pi sender | Non-blocking `put_nowait`, bounded `get` timeout, reconnect loop with a retry cap |
 | Connection stall | Pi to backend | 25-second heartbeats detect a dead link; the sender reconnects |
 | Ingestion outage cascading | Registry lookups during ingestion | A registry failure drops the single message instead of killing the STOMP session |

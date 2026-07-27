@@ -24,7 +24,32 @@ Interfaces stay narrow. `RoomRepository` extends only the Spring Data interface 
 
 ### Dependency Inversion
 
-Controllers and services depend on abstractions. `RoomController` depends on `RoomService`, not `RoomServiceImpl`. Configuration arrives the same way: the backend reads the Keycloak JWKS URI and the InfluxDB connection from injected properties, so the high-level code never names a concrete URL or constructs a client. Spring's dependency injection wires the concrete types at startup.
+Controllers and services depend on abstractions. `RoomController` takes the interface through its constructor and never names an implementation:
+
+```java
+public class RoomController {
+
+    private final RoomService roomService;
+
+    public RoomController(RoomService roomService) {
+        this.roomService = roomService;
+    }
+```
+
+Configuration arrives the same way: the backend reads the Keycloak JWKS URI and the InfluxDB connection from injected properties, so the high-level code never names a concrete URL or constructs a client. Spring's dependency injection wires the concrete types at startup, and a test passes a Mockito mock into the same constructor.
+
+The interface carries the contract, including how it fails:
+
+```java
+/**
+ * Creates a new room and returns it.
+ *
+ * @throws RoomAlreadyExistsException if a room with the given roomId already exists
+ */
+RoomResponse createRoom(RoomRequest request);
+```
+
+A caller learns the failure mode from the contract rather than from a stack trace in production.
 
 ## Package structure
 
@@ -73,6 +98,22 @@ Skip comments that echo the line below them. If a comment is needed to explain w
 ## Code documentation
 
 Public types and methods carry Javadoc, written in English. The Javadoc states the contract a caller needs (parameters, return value, and the why) without making them read the body. The DTOs show the standard: each `record` documents every field. This doubles as the source for the generated OpenAPI docs.
+
+## Python on the edge
+
+The Pi sender and the mock fleet follow PEP 8: four-space indentation, `snake_case` for functions and variables, `UPPER_CASE` for module-level constants, and imports grouped standard library, third party, local. Modules stay small and single-purpose, matching the backend's split: `sensor/receiver.py` parses, `sender/processor.py` maps, `main.py` orchestrates.
+
+**Type hints on anything crossing a module boundary.** `def map_to_occupancy(frame: dict) -> dict` tells a caller what it gets without opening the body, and `def validate() -> None` says it is called for its effect.
+
+**Docstrings carry the contract and the why**, the same rule the Javadoc follows. `config.validate()` documents that `main.py` calls it before anything connects, and why a Pi without a full identity must refuse to start rather than feed a phantom room. A docstring that only restates the function name is noise.
+
+**Configuration comes from the environment**, read once in `config.py` with a local default where one is safe. `ROOM_ID` and `SENSOR_ID` deliberately have none: a silent default is what produced phantom rooms on a typo, so their absence has to be an error.
+
+**Tests live in `tests/` next to the code they cover**, run with `python -m pytest`, and use `monkeypatch` for environment-dependent behaviour rather than mutating globals. `pytest.ini` sets `pythonpath = .` so the modules import the way they do at runtime. Test names read as sentences: `test_validate_names_the_missing_variable`, `test_no_silent_identity_defaults`. Both suites run in CI on every change to `raspberry/` or `docker/local/mock/`.
+
+Runtime dependencies stay in `requirements.txt` and test-only ones in `requirements-dev.txt`, which includes the former. The runtime list stays short on purpose: `pyserial`, `stomp.py`, `psutil`, with `matplotlib` and `numpy` as visualizer extras.
+
+One inconsistency worth naming: some older docstrings and inline comments on the Pi are in German while the rest of the project writes English. New code follows the English rule.
 
 ## Configuration
 

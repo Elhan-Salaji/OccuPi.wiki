@@ -2,6 +2,18 @@
 
 The backend exposes two interfaces: a REST API the frontend reads, and a STOMP-over-WebSocket endpoint the Raspberry Pi writes to. This page documents both, with the request and response shapes.
 
+## Synchronous reads, asynchronous writes
+
+The two interfaces are split by who drives them and how much they can be made to wait.
+
+**REST is synchronous.** A user clicks, the browser asks, the backend answers within the request. Nobody wants a dashboard that returns "accepted, check back later", so every read blocks until it has its data. The cost of that choice is bounded elsewhere: the latest values come from an in-memory cache, the room-detail series sit behind short-lived result caches, and every client-controlled window has a hard cap. A read that would take long enough to matter is rejected with a `400` instead.
+
+**Ingestion is asynchronous, twice over.** The Pi sends and expects no reply; STOMP carries the message and the sender moves on to the next frame. On the backend, the handler thread does not write to InfluxDB either. It resolves the room, hands the point to an in-memory queue, and returns. A scheduled task drains that queue every second in batches of up to 500 points.
+
+That second hop is what keeps the two paths from interfering. A single database write per incoming message cannot keep up once many rooms report at once, and a slow write would otherwise back up into the STOMP threads and from there into the whole application. Buffering makes ingestion cost an enqueue, so a burst of sensor traffic never lands on a user's request. The trade-off is a delay of up to a second before a measurement is queryable, and a crash without a graceful shutdown loses whatever is still buffered. For a headcount sampled every second, both are acceptable; for billing data they would not be. [Concurrency](Concurrency) has the threading detail.
+
+The live dashboard bridges the two: after the write is queued, the backend broadcasts the measurement to `/topic/occupancy`, so browsers see the new count without polling.
+
 ## Base URL and authentication
 
 | Environment | Base URL |
