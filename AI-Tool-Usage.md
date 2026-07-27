@@ -1,5 +1,3 @@
-# AI Tool Usage
-
 An account of how we used AI tools on OccuPi: which tool for which task, what we let it do, what it got wrong, and which habits we built around it.
 
 ## Which tools, and for what
