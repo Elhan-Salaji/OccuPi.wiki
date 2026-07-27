@@ -35,7 +35,7 @@ Each `roomId:capacity` pair produces one virtual Pi (`mock-pi-<roomId>`) with it
 | Set up the sensor and Pi | [Hardware & Sensor Setup](Hardware-Setup) |
 | Contribute code | [Contributing](Contributing), [Coding Guidelines](Coding-Guidelines), [Testing](Testing) |
 | Deploy or operate the server | [Deployment](Deployment), [CI/CD](CI-CD) |
-| Fix something that broke | [FAQ & Troubleshooting](FAQ-and-Troubleshooting) |
+| Fix something that broke | The README's troubleshooting section, then [Local Development](Local-Development) or [Deployment](Deployment) |
 | Know what data we keep | [Privacy & GDPR](Privacy-and-GDPR) |
 
 ## A note on login
