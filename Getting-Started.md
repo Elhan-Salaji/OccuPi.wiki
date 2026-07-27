@@ -1,6 +1,6 @@
 # Getting Started
 
-New to OccuPi? Start here. This page gets you oriented in a few minutes and points you to the right page for whatever you came to do.
+This page gets you oriented in a few minutes and points you to the right page for whatever you came to do.
 
 ## What OccuPi is
 
