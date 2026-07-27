@@ -9,7 +9,7 @@ The backend exposes two interfaces: a REST API the frontend reads, and a STOMP-o
 | Production | `https://occupi.mi.hdm-stuttgart.de` |
 | Local (backend direct) | `http://localhost:8080` |
 
-In the **prod** profile every `/api/**` endpoint needs a valid Keycloak JWT in the `Authorization: Bearer <token>` header. Requests without a token, or with an invalid one, get `401`. Room create, update, and delete also need the `admin` realm role; a valid non-admin token gets `403`.
+In the **prod** profile every `/api/**` endpoint needs a valid Keycloak JWT in the `Authorization: Bearer <token>` header. Requests without a token, or with an invalid one, get `401`. Room and sensor mutations plus the whole metrics controller also need the `admin` realm role; a valid non-admin token gets `403`. Those rules are enforced twice, at the URL level in `SecurityConfig` and through `@PreAuthorize` on the controller.
 
 In the **dev** profile the API is open, so local development needs no token. See [Architecture](Architecture) for the login flow and [Deployment](Deployment) for the profiles.
 
@@ -33,7 +33,7 @@ Response `200`: [`UserInfoResponse`](#userinforesponse).
 | PUT | `/api/rooms/{id}` | admin | Update a room |
 | DELETE | `/api/rooms/{id}` | admin | Delete a room |
 
-Request body for POST and PUT: [`RoomRequest`](#roomrequest). Responses: `200` with [`RoomResponse`](#roomresponse) (list or single), `201` on create, `204` on delete, `404` when the `roomId` does not exist.
+Request body for POST and PUT: [`RoomRequest`](#roomrequest). Responses: `200` with [`RoomResponse`](#roomresponse) (list or single), `201` on create, `204` on delete, `404` when the `roomId` does not exist, `409` when the room already exists or when it still has sensors assigned (the response names them).
 
 ### Occupancy
 
@@ -42,15 +42,50 @@ Request body for POST and PUT: [`RoomRequest`](#roomrequest). Responses: `200` w
 | GET | `/api/occupancy?roomId={id}` | authenticated | Latest occupancy for one room |
 | GET | `/api/occupancy/all` | authenticated | Latest occupancy for every room |
 
-Response `200`: [`OccupancyResponse`](#occupancyresponse) (single or array). A `roomId` with no data returns `404`.
+Response `200`: [`OccupancyResponse`](#occupancyresponse) (single or array). A `roomId` with no data returns `404`. Both reads come from InfluxDB's last value cache with a short bounded fallback scan.
+
+### Charts
+
+| Method | Path | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| GET | `/api/occupancy/history?roomId={id}&hours={n}` | authenticated | Occupancy series over the last `n` hours (default 24) |
+| GET | `/api/occupancy/weekpattern?roomId={id}&weeks={n}` | authenticated | Average weekly pattern over `n` weeks (default 8) |
+
+Responses `200`: [`HistoryResponse`](#historyresponse) and [`WeekPatternResponse`](#weekpatternresponse). A blank `roomId`, `hours <= 0`, or `weeks <= 0` returns `400`. So does exceeding the upper bound: `hours` may not go past 168 and `weeks` not past 8, because a wider read exceeds InfluxDB's parquet file limit. Both caps are properties (`chart.history.max-hours`, `chart.weekpattern.max-weeks`). Results are cached briefly, since every viewer of a room gets the same series.
+
+Points sit on a regular slot grid, and a slot with no readings is emitted with `count: null`. An empty slot is therefore distinguishable from a real `count: 0`, which lets the chart draw a continuous time axis instead of collapsing gaps into time jumps.
 
 ### Forecast
 
 | Method | Path | Auth | Description |
 | :--- | :--- | :--- | :--- |
-| GET | `/api/forecast?roomId={id}&forecastHours={n}` | authenticated | Predicted occupancy over the next `n` hours |
+| GET | `/api/forecast?roomId={id}&forecastHours={n}` | authenticated | Predicted occupancy over the next `n` hours (default 2) |
 
-Response `200`: [`ForecastResponse`](#forecastresponse). `forecastHours=0` returns `400`. The forecast uses weighted historical averages, so `confidence` is low until several weeks of history exist.
+Response `200`: [`ForecastResponse`](#forecastresponse). `forecastHours=0` returns `400`, and so does a value above 168 (`forecast.max-hours`). The forecast uses weighted historical averages, so `confidence` is low until several weeks of history exist.
+
+### Sensors (registry)
+
+The admin panel's correction path for a Pi that claims the wrong room.
+
+| Method | Path | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| GET | `/api/sensors` | authenticated | Every device that has ever reported, with claim, effective room, and status |
+| PUT | `/api/sensors/{id}` | admin | Rename a device (display name only) |
+| PUT | `/api/sensors/{id}/assignment` | admin | Assign a room, setting the override |
+| DELETE | `/api/sensors/{id}/assignment` | admin | Clear the override, so the claim counts again |
+| DELETE | `/api/sensors/{id}` | admin | Remove the registry entry |
+
+Response `200`: [`SensorResponse`](#sensorresponse). An unknown `sensorId` returns `404`; assigning a room that does not exist returns `404` for the room.
+
+### Metrics (admin)
+
+| Method | Path | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| GET | `/api/metrics` | admin | Latest health snapshot per sensor |
+| GET | `/api/metrics/{sensorId}` | admin | Latest snapshot for one sensor |
+| GET | `/api/metrics/{sensorId}/history?since={instant}` | admin | Snapshots since an ISO-8601 UTC instant |
+
+Response `200`: [`MetricsResponse`](#metricsresponse) (single or array). A blank `sensorId` or an unparseable `since` returns `400`. `since` reaches at most `metrics.history-max-days` (default 7) back; older values are clamped rather than rejected.
 
 ### Status codes
 
@@ -58,11 +93,14 @@ Response `200`: [`ForecastResponse`](#forecastresponse). `forecastHours=0` retur
 | :--- | :--- |
 | 200 | Success |
 | 201 | Room created |
-| 204 | Room deleted |
-| 400 | Invalid parameter (for example `forecastHours=0`) |
+| 204 | Deleted |
+| 400 | Invalid parameter (for example `forecastHours=0`, an unparseable `since`) |
 | 401 | Missing or invalid token (prod) |
 | 403 | Valid token without the required role |
-| 404 | Unknown room or no data |
+| 404 | Unknown room, unknown sensor, or no data |
+| 409 | Room already exists, or it still has sensors assigned |
+
+`GlobalExceptionHandler` turns an `IllegalArgumentException` and a failed bean validation into a `400` with a JSON body naming the problem, instead of a `500`.
 
 ## DTO schemas
 
@@ -89,6 +127,30 @@ On update, the path `{id}` identifies the room; `roomId` in the body applies on 
 ```
 Deliberately decoupled from the internal storage model; it never exposes the sensor id.
 
+#### HistoryResponse
+```json
+{
+  "roomId": "room-101",
+  "points": [ { "time": "2026-06-17T10:00:00Z", "count": 12, "confidence": 1.0 },
+              { "time": "2026-06-17T10:15:00Z", "count": null, "confidence": 0.0 } ],
+  "start": "2026-06-16T10:00:00Z",
+  "end": "2026-06-17T10:00:00Z"
+}
+```
+A `count` of `null` marks a slot with no readings, which is not the same as a measured zero.
+
+#### WeekPatternResponse
+```json
+{
+  "roomId": "room-101",
+  "weeks": 8,
+  "pattern": [ { "dayOfWeek": "MONDAY", "hour": 10, "avgOccupancy": 18.4, "avgRate": 0.46 } ],
+  "peakTime": { "dayOfWeek": "WEDNESDAY", "hour": 11, "avgRate": 0.82 },
+  "quietTime": { "dayOfWeek": "FRIDAY", "hour": 16, "avgRate": 0.05 }
+}
+```
+`avgRate` is `avgOccupancy / capacity`, and `0.0` when the room capacity is unknown. `quietTime` looks only at business hours (08:00 to 18:00). Both extremes are `null` when there is no data.
+
 #### ForecastResponse
 ```json
 {
@@ -101,18 +163,43 @@ Deliberately decoupled from the internal storage model; it never exposes the sen
 ```
 `confidence` is the coverage ratio in `[0.0, 1.0]`; `1.0` means the full historical window held data.
 
+#### SensorResponse
+```json
+{
+  "sensorId": "pi-bibliothek",
+  "name": "Bibliothek EG",
+  "claimedRoomId": "137",
+  "effectiveRoomId": "137",
+  "status": "CLAIMED",
+  "createdAt": "2026-06-01T08:00:00Z",
+  "lastSeenAt": "2026-06-17T10:00:00Z",
+  "droppedCount": null,
+  "droppedSince": null
+}
+```
+`status` is `CLAIMED`, `OVERRIDDEN`, or `UNRESOLVED`, derived on read and never stored. `effectiveRoomId` is null while unresolved, and `droppedCount` then counts the points thrown away.
+
+#### MetricsResponse
+```json
+{ "sensorId": "pi-bibliothek", "cpuPercentage": 12.4, "memoryPercentage": 38.0,
+  "queueSize": 3, "sent": 1200, "dropped": 0, "avgProcessTime": 1.8,
+  "timestamp": "2026-06-17T10:00:00Z" }
+```
+
 ## WebSocket / STOMP
 
-The Raspberry Pi streams occupancy to the backend over STOMP on a WebSocket. The flow is one-directional: the Pi sends, the backend stores, and no reply is expected.
+The Raspberry Pi streams occupancy to the backend over STOMP on a WebSocket, and the browser subscribes to a broadcast topic for live counts.
 
 ### Endpoints
 
 | Endpoint | Use |
 | :--- | :--- |
-| `/ws` | Raw WebSocket for native clients (the Pi, `stomp.py`, integration tests) |
+| `/ws` | Raw WebSocket for native clients (the Pi, the mock fleet, `stomp.py`, integration tests) |
 | `/ws/occupancy` | SockJS endpoint for browser clients |
 
-Allowed origins are `http://localhost:*` and `https://occupi.mi.hdm-stuttgart.de`. Behind the production Nginx the public path is `wss://occupi.mi.hdm-stuttgart.de/ws`.
+Allowed origins come from one property (`CORS_ALLOWED_ORIGINS`) shared by the HTTP CORS config and the WebSocket handshake, defaulting to `http://localhost:*` plus the production domain. Behind the production Nginx the public path is `wss://occupi.mi.hdm-stuttgart.de/ws`.
+
+Both endpoints are `permitAll` even in the prod profile, because the Pi holds no token. Ingest ids are validated against `[A-Za-z0-9._-]{1,64}` and auto-registration is capped, but real device authentication is still open (#251).
 
 ### Broker prefixes
 
@@ -126,22 +213,23 @@ Heartbeats run at 25 seconds in each direction.
 
 ### Destinations
 
-| Destination | Handler | Payload |
-| :--- | :--- | :--- |
-| `/app/data` | `Receiver` | [`SensorData`](#sensordata) |
-| `/app/metrics` | `MetricsReceiver` | [`Metrics`](#metrics) |
+| Destination | Direction | Handler | Payload |
+| :--- | :--- | :--- | :--- |
+| `/app/data` | Pi to backend | `Receiver` | [`SensorData`](#sensordata) |
+| `/app/metrics` | Pi to backend | `MetricsReceiver` | [`Metrics`](#metrics) |
+| `/topic/occupancy` | Backend to browser | broadcast | [`OccupancyResponse`](#occupancyresponse) |
 
 #### SensorData
 ```json
-{ "roomId": "room-01", "sensorId": "sensor-01", "count": 2, "confidence": 1.0, "timestamp": "2026-06-17T10:00:00.000Z" }
+{ "roomId": "137", "sensorId": "pi-bibliothek", "count": 2, "confidence": 1.0, "timestamp": "2026-06-17T10:00:00.000Z" }
 ```
-`timestamp` is ISO-8601 UTC and may be omitted; the backend then stamps `now()`. `confidence` is a placeholder of `1.0` today.
+`timestamp` is ISO-8601 UTC and may be omitted; the backend then stamps `now()`. `confidence` is a placeholder of `1.0` today. The `roomId` here is a *claim*: the registry resolves it, and the stored point plus the broadcast carry the effective room, which may differ when an admin override applies.
 
 #### Metrics
 ```json
-{ "sensorId": "sensor-01", "cpuPercentage": 12.4, "memoryPercentage": 38.0, "queueSize": 3, "sent": 1200, "dropped": 0, "avgProcessTime": 1.8, "timestamp": "2026-06-17T10:00:00Z" }
+{ "sensorId": "pi-bibliothek", "cpuPercentage": 12.4, "memoryPercentage": 38.0, "queueSize": 3, "sent": 1200, "dropped": 0, "avgProcessTime": 1.8, "timestamp": "2026-06-17T10:00:00Z" }
 ```
-Pi health and throughput. The backend stores these; a read API for them is not built yet (see [Roadmap & Known Issues](Roadmap-and-Known-Issues)).
+Pi health and throughput, read back through `/api/metrics`.
 
 ## OpenAPI
 
@@ -150,4 +238,4 @@ The backend generates an OpenAPI document with springdoc:
 - `GET /v3/api-docs`: the spec as JSON
 - `/swagger-ui.html`: the interactive UI
 
-Both are served by the backend directly, so they are reachable in local development at `http://localhost:8080/swagger-ui.html`. The production Nginx proxies only `/api`, `/ws`, and `/auth`, so the Swagger UI is not exposed publicly.
+Both are served by the backend directly and are `permitAll`, so they are reachable in local development at `http://localhost:8080/swagger-ui.html`. The production Nginx proxies only `/api`, `/ws`, and `/auth`, so the Swagger UI is not exposed publicly today. Removing the endpoints from the prod profile outright is tracked in #258.

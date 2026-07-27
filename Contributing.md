@@ -1,6 +1,6 @@
 # Contributing
 
-How to work on OccuPi so your change lands cleanly. The short version: one issue, one branch, small commits, a pull request into `develop`. The detail is below and on the [Git Workflow](Git-Workflow) page.
+How to work on OccuPi so your change lands cleanly. The short version: one issue, one branch, small commits pushed one at a time, a pull request into `develop`. The detail is below, in `CONTRIBUTING.md` in the repository, and on the [Git Workflow](Git-Workflow) page.
 
 ## Before you start
 
@@ -10,13 +10,18 @@ How to work on OccuPi so your change lands cleanly. The short version: one issue
 
 ## The workflow
 
-1. **Open an issue** for the change. Add labels and assign yourself.
-2. **Branch** off `develop`: `feature/<slug>-#<issue>`. Use the `feature/` prefix even for a fix or a chore.
-3. **Commit** in small steps and push after each commit.
+1. **Open an issue** with objective, tasks, and acceptance criteria. Add labels and assign yourself. No branch without an issue number.
+2. **Branch** off `develop`: `type/short-description-#issue`, for example `feature/sensor-registry-#310` or `fix/admin-panel-responsive-#305`.
+3. **Commit in small steps and push each one before making the next.** Commit, push, commit, push, rather than a batch at the end.
 4. **Open a pull request** into `develop` with `Closes #<issue>` in the body. Set labels and the assignee.
-5. **Get it merged** after review, then move to the next issue.
+5. **Merge after review** with a merge commit. No squash and no rebase: the individual commits stay in the history.
 
-`main` is protected: it takes a pull request plus a passing commit check, and it holds the tagged retro-state. Do not push to it.
+## Branching rules
+
+- Branches come from `develop` only, and merges go back to `develop` only. No branches off feature branches, no merges between feature branches.
+- When your topic builds on a still-open pull request, wait for it to merge and then branch fresh from `develop`. A stacked chain once cost the team a history rewrite.
+- If a chain is unavoidable, merge bottom-up and delete each base branch right after its merge, so GitHub retargets the next pull request to `develop`.
+- `main` takes release merges from `develop` only, with a SemVer tag and a cut CHANGELOG section.
 
 ## Commit messages
 
@@ -28,15 +33,23 @@ Every commit follows `<type>: <description> #<issue>`, for example `fix: align f
 
 - Backend: run `./mvnw test` from `backend/` before opening a pull request. New behaviour needs tests; see [Testing](Testing).
 - Frontend: `npm run lint` and `npm run build` must pass.
+- Python: `python -m pytest` in `raspberry/` and in `docker/local/mock/` when you touch either.
 - CI runs all of this on every push and pull request. A red pipeline blocks the merge. See [CI/CD](CI-CD).
+
+## What to write down
+
+- **CHANGELOG** with each pull request: user-visible changes go under `[Unreleased]` in the matching Keep a Changelog category.
+- **ADRs** in `docs/adr/` for repo-wide architecture decisions; `backend/docs/decisions.md` and `raspberry/docs/decisions.md` for part-specific ones.
+- **Secrets** stay in git-ignored `.env` files (`docker/server/.env`, `raspberry/docker/.env`). `docker/local/.env` is committed on purpose and contains none, so never put a real credential there.
 
 ## Pull request checklist
 
 - [ ] One logical change, linked to its issue with `Closes #<issue>`.
-- [ ] Branch named `feature/<slug>-#<issue>`, based on `develop`.
-- [ ] Commits follow the `<type>: <description> #<issue>` format.
+- [ ] Branch named `type/short-description-#issue`, based on `develop`.
+- [ ] Commits follow the `<type>: <description> #<issue>` format and were pushed one at a time.
 - [ ] Tests added or updated, and the suite passes locally.
 - [ ] Lint and build pass.
+- [ ] CHANGELOG updated under `[Unreleased]`.
 - [ ] Labels and assignee set; issue task boxes ticked.
 
 ## Where things live
@@ -46,5 +59,7 @@ Every commit follows `<type>: <description> #<issue>`, for example `fix: align f
 | Backend | `backend/` | [Architecture](Architecture), [Coding Guidelines](Coding-Guidelines) |
 | Frontend | `frontend/` | [Architecture](Architecture) |
 | Edge / sensor | `raspberry/` | [Hardware & Sensor Setup](Hardware-Setup) |
-| Containers | `docker/` | [Local Development](Local-Development), [Deployment](Deployment) |
+| Local stack | `docker/local/` | [Local Development](Local-Development) |
+| Server stack | `docker/server/` | [Deployment](Deployment) |
 | Deploy / CI | `deploy/`, `.github/` | [Deployment](Deployment), [CI/CD](CI-CD) |
+| Decisions | `docs/adr/` | [Architecture Decision Records](Architecture-Decision-Records) |

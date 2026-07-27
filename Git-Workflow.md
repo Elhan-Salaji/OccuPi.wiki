@@ -1,31 +1,39 @@
 # Git Workflow
 
-One convention runs the repository: every change is traceable from an issue, through a branch, to a commit, to a pull request. A CI check enforces the part that machines can check. This page is the contract.
+One convention runs the repository: every change is traceable from an issue, through a branch, to a commit, to a pull request. A CI check enforces the part that machines can check. This page is the contract, and `CONTRIBUTING.md` in the repository is its short form.
 
 ## Branching
 
 ```mermaid
 gitGraph
     commit id: "develop"
-    branch feature/rooms-page-#46
-    commit id: "add: table"
-    commit id: "update: layout"
+    branch feature/sensor-registry-#310
+    commit id: "add: registry entity"
+    commit id: "add: claim resolution"
     checkout develop
-    merge feature/rooms-page-#46 tag: "PR #148"
+    merge feature/sensor-registry-#310 tag: "PR #325"
     commit id: "next work"
 ```
 
-- **`develop`** is the integration branch and the repository default. Feature branches start here and merge back here.
-- **`feature/<slug>-#<issue>`** holds the work for one issue. The `feature/` prefix is used for every change, including fixes and chores, so branch listings stay uniform. Example: `feature/auto-deploy-timer-#146`.
-- **`main`** is protected. It needs a pull request plus a passing commit check, and it holds a tagged retro-state (`v0.0.1`) rather than tracking `develop`. Do not push to it directly.
+- **`develop`** is the integration branch and the repository default. Branches start here and merge back here.
+- **`type/short-description-#issue`** holds the work for one issue. The prefix matches the kind of change, so branch listings read like the commit log: `feature/sensor-registry-#310`, `fix/keycloak-master-ssl-local-#333`, `refactor/docker-server-stack-#314`, `docs/adrs-readme-runbook-#321`, `chore/remove-legacy-compose-#318`.
+- **`main`** takes release merges from `develop` only, each with a SemVer tag and a cut CHANGELOG section. It is protected and needs a pull request plus a passing commit check.
+
+## Branching rules
+
+The team learned these the hard way, so they are written down rather than assumed.
+
+- **Branches come from `develop` only, and merges go back to `develop` only.** No branches off feature branches, no merges between feature branches.
+- When a topic builds on a still-open pull request, wait for that one to merge, then branch fresh from `develop`. One stacked chain cost the team a history rewrite, which is why stacked pull requests are avoided.
+- If a chain is ever unavoidable, merge strictly bottom-up and **delete each base branch right after its merge**. GitHub retargets the next pull request to `develop` on its own only once the base branch is gone.
 
 ## The flow for one change
 
-1. **Open an issue** describing the change. Add labels and assign yourself.
-2. **Branch** off `develop`: `feature/<slug>-#<issue>`.
-3. **Commit** in small steps. Push after each commit rather than batching.
+1. **Open an issue** with objective, tasks, and acceptance criteria. Add labels and assign yourself. No branch without an issue number.
+2. **Branch** off `develop`: `type/short-description-#issue`.
+3. **Commit in small steps and push each one before making the next.** Commit, push, commit, push. Piling up local commits and pushing them as a batch defeats the point.
 4. **Open a pull request** into `develop` with `Closes #<issue>` in the body. Set labels and assignee, and tick the issue's task boxes as you go.
-5. **Merge** after review. Then start the next issue.
+5. **Merge after review** with a merge commit. No squash, no rebase: the individual commits are part of the history.
 
 One issue and one pull request per logical change keeps reviews small and history legible.
 
@@ -41,27 +49,28 @@ Example: `add: rooms list page with occupancy table #46`.
 
 **Allowed types:** `add`, `update`, `build`, `fix`, `feat`, `chore`, `test`, `docs`, `refactor`, `style`, `remove`, `revert`, `release`, `init`.
 
-A GitHub Actions job runs `.github/scripts/check_commits.py` on every push outside `main` and fails the build on a message that breaks the format. Malformed history gets caught before review, not after.
-
-## Issues and pull requests
-
-- **Labels** classify each item: area (`backend`, `frontend`, `raspberry pi`, `database`), kind (`enhancement`, `documentation`), `priority::*`, and `difficulty::*`.
-- **Assignee** is set on every issue and pull request.
-- **Milestones** group issues into phases (Backend Core, Frontend Core Pages, System Integration & Go-Live, Dokumentation, and others). The [Roadmap & Known Issues](Roadmap-and-Known-Issues) page summarizes them.
-- An **issue template** in `.github/ISSUE_TEMPLATE/` gives each issue a description and a task checklist.
+A GitHub Actions job runs `.github/scripts/check_commits.py` on every push outside `main` and fails the build on a message that breaks the format. Merge commits, reverts, and the initial commit are exempt. Malformed history gets caught before review, not after.
 
 ## Tags, versioning, and changelog
 
-- **Tags** use SemVer (`vMAJOR.MINOR.PATCH`). `v0.0.1` marks the early retro-state held on `main`.
-- **Changelog.** Notable changes per version belong in the repository `CHANGELOG.md`, grouped as Added, Changed, Deprecated, Removed, Fixed, and Security.
+- **Tags** use SemVer (`vMAJOR.MINOR.PATCH`). `v0.0.1` marks an early retro-state; `v0.1.0` is the first full release, with backend, frontend, Keycloak auth, the Pi pipeline, and the containerized deployment live on the HdM server.
+- **Changelog.** Maintain `CHANGELOG.md` with each pull request. User-visible changes go under `[Unreleased]` in the matching Keep a Changelog category (Added, Changed, Deprecated, Removed, Fixed, Security). A release cuts that section and tags it.
+
+## Where decisions get written down
+
+- **Repo-wide architecture decisions** go to `docs/adr/` as numbered ADRs. See [Architecture Decision Records](Architecture-Decision-Records).
+- **Part-specific decisions** go to `backend/docs/decisions.md` and `raspberry/docs/decisions.md`, which link back to the ADRs.
+- **Secrets** stay in git-ignored `.env` files (`docker/server/.env`, `raspberry/docker/.env`). `docker/local/.env` is committed on purpose and holds none.
 
 ## Conventions in short
 
 | Item | Rule |
 | :--- | :--- |
 | Default branch | `develop` |
-| Feature branch | `feature/<slug>-#<issue>` |
+| Branch name | `type/short-description-#issue` |
 | Commit format | `<type>: <description> #<issue>` |
+| Push cadence | One commit at a time, pushed before the next |
 | Pull request target | `develop` |
-| `main` | protected, PR + check required, holds `v0.0.1` |
+| Merge style | Merge commit, no squash, no rebase |
+| `main` | Protected; release merges only, with a SemVer tag |
 | Language | English in code, commits, issues, pull requests, and this wiki |
