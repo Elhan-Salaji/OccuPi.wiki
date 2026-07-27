@@ -2,7 +2,22 @@
 
 An honest account of how the team used AI coding assistants on OccuPi: where they helped, where they got things wrong, and how we kept responsibility for the code. This is a working record, not a disclaimer.
 
-> The table at the end still needs the exact assistants and versions each team member used. That is tracked as #72, along with the written submission this page feeds.
+## Which tool
+
+The team used **Claude**, mostly through **Claude Code**, the CLI that runs in the terminal with access to the repository. No other assistant was part of the workflow.
+
+That choice shaped how the tool was used. A browser chat gets pasted snippets and answers about code it cannot see. Claude Code reads the actual files, runs the tests, and starts the stack, so a wrong claim about our code can be checked against our code in the same session. Most of the errors listed further down were caught that way rather than in review.
+
+| Area | What the assistant did |
+| :--- | :--- |
+| Backend | Drafted DTOs, controller skeletons, repository interfaces, and first versions of test classes |
+| Tests | Produced the arrange-act-assert scaffolding; we added the boundary and failure cases |
+| Infrastructure | Drafted Compose stacks, the Nginx vhost, the GitHub Actions workflows, and Keycloak realm settings |
+| Edge | Helped with the TLV parsing details and the threading around the send queue |
+| Documentation | Drafted README sections, ADRs, and these wiki pages, then edited for accuracy |
+| Debugging | Read stack traces and failing tests, especially around Spring Boot 4 changes |
+
+Who used it for which part of the work belongs in each person's own account on the [Reflection](Reflection) page, not in a table someone else fills in.
 
 ## Where assistants helped
 
@@ -40,8 +55,6 @@ The code is the team's. We own every line, including the lines an assistant draf
 
 The potential is speed on mechanical work and a faster path through unfamiliar APIs. The risk is misplaced trust: an assistant will invent a package, an endpoint, or a config value with the same confidence it uses for correct ones, and it stays silent about the operational limits it never learned. Tests, review, and checking against a running system are what make the speed safe to use.
 
-## Tools used
+## In one paragraph
 
-| Tool | Used for | By |
-| :--- | :--- | :--- |
-| _(to be filled in, #72)_ | _(scaffolding, tests, docs, config, debugging)_ | _(team member)_ |
+The team used Claude, mostly through Claude Code in the terminal, for scaffolding, first test drafts, container and CI configuration, documentation drafts, and debugging. It saved real time on mechanical and repetitive work and on unfamiliar APIs. It also invented a package layout that did not exist, suggested Spring Boot APIs from older versions, produced Keycloak and Nginx settings that looked right and failed in subtle ways, and said nothing about the InfluxDB limits that later took the server down. Every line it wrote was read by a person before it merged, the test suite had to pass, and the running system was the final arbiter. The code is ours, including the parts an assistant drafted.
