@@ -16,7 +16,7 @@ flowchart LR
     INFLUX -.->|"analytics queries"| GRAFANA["Grafana"]
 ```
 
-The radar reports detected targets per frame. The Raspberry Pi reads that count, attaches a room id and timestamp, and streams it to the backend over a WebSocket. The backend writes each measurement to InfluxDB and serves it to the dashboard through a REST API. Room metadata (name, building, floor, capacity) lives in PostgreSQL. Keycloak handles login against the HdM LDAP. Grafana reads InfluxDB directly for the deeper analytics views.
+The radar reports detected targets per frame. The Raspberry Pi reads that count, attaches its room id and a timestamp, and streams it to the backend over a WebSocket. The room id is a *claim*: the backend's sensor registry resolves it against the known rooms, so a typo on the Pi shows up in the admin panel instead of writing data under a tag nobody ever queries ([ADR 0002](Architecture-Decision-Records#adr-0002-sensor-claim-and-admin-override)). The backend writes each measurement to InfluxDB and serves it to the dashboard through a REST API. Room metadata (name, building, floor, capacity) lives in PostgreSQL. Keycloak handles login against the HdM LDAP. Grafana reads InfluxDB directly for the deeper analytics views.
 
 The [Architecture](Architecture) page expands this into context, container, and sequence diagrams.
 
@@ -24,16 +24,16 @@ The [Architecture](Architecture) page expands this into context, container, and 
 
 | Layer | Technology |
 | :--- | :--- |
-| Sensor | Texas Instruments IWR6843AOPEVM (60 GHz mmWave) |
-| Edge | Raspberry Pi, Python 3.11+, `pyserial`, `stomp.py` |
+| Sensor | Texas Instruments IWR6843AOPEVM (60 GHz mmWave), Overhead 3D People Tracking firmware |
+| Edge | Raspberry Pi, Python 3.12, `pyserial`, `stomp.py`, `psutil` |
 | Backend | Java 21, Spring Boot 4.0.5, Maven |
 | Messaging | STOMP over WebSocket |
-| Time-series store | InfluxDB 3 Core |
+| Time-series store | InfluxDB 3.9 Core |
 | Metadata store | PostgreSQL 16 |
 | Auth | Keycloak 26.2, OAuth2 / OIDC, HdM LDAP federation |
-| Frontend | React 19, Vite, TypeScript, Tailwind CSS, Zustand |
-| Analytics | Grafana |
-| Runtime | Docker Compose, GitHub Actions, GHCR |
+| Frontend | React 19, Vite 8, TypeScript, Tailwind CSS 4, Zustand, Recharts |
+| Analytics | Grafana 11.6 (FlightSQL against InfluxDB) |
+| Runtime | Docker Compose, GitHub Actions |
 
 ## Repository layout
 
@@ -41,10 +41,15 @@ The [Architecture](Architecture) page expands this into context, container, and 
 | :--- | :--- |
 | `backend/` | Spring Boot service (package-by-feature under `com.occupi.feature.*`) |
 | `frontend/` | React single-page app |
-| `raspberry/` | Edge code: sensor parsing, occupancy mapping, STOMP sender |
-| `docker/` | Compose base + local/server overlays, Keycloak realm, Postgres init |
-| `deploy/` | Host Nginx config and the systemd auto-deploy timer |
+| `raspberry/` | The real Pi sender; `raspberry/docker/` runs it as one container |
+| `docker/local/` | The full local stack out of the box, including a simulated Pi fleet |
+| `docker/server/` | The deployed stack, every value required in its own `.env` |
+| `docker/shared/` | Files both stacks mount: Postgres init, Grafana dashboard |
+| `deploy/` | Host Nginx config, the systemd auto-deploy timer, the demo seed |
+| `docs/adr/` | Repo-wide architecture decision records |
 | `.github/` | CI workflows, issue template, commit-message check |
+
+Which directory you start decides the environment. There are no overlays to combine and no `.env` to assemble by hand ([ADR 0003](Architecture-Decision-Records#adr-0003-repo-layout-local-and-server)).
 
 ## Team
 

@@ -6,20 +6,25 @@ This page gets you oriented in a few minutes and points you to the right page fo
 
 OccuPi counts how many people are in a room without recording who they are. A millimetre-wave radar sensor sees movement, a Raspberry Pi turns each radar frame into a headcount, and a web dashboard shows the live and historical occupancy of rooms at HdM Stuttgart. No camera, no microphone, no personal data leaves the sensor. The [Architecture](Architecture) page has the full picture.
 
-## Run it locally in two steps
+## Run it locally in three commands
 
-You need Docker. From the repository root:
+Docker with Compose v2 is the only prerequisite:
 
 ```bash
-cd docker
+git clone https://github.com/Elhan-Salaji/OccuPi.git
+cd OccuPi/docker/local
 docker compose up -d --build
 ```
 
-That brings up the backend, frontend, Keycloak, InfluxDB, and PostgreSQL. Open the app at **http://localhost:3000**. The backend runs in the open dev profile, so you need no login token to call the API.
+The first start builds the backend and frontend and pulls the rest, which takes a few minutes. After that the dashboard at **http://localhost:3000** shows live occupancy per room without a single click. You need no sensor and no hardware: a simulated Pi fleet in `docker/local/mock/` sends immediately, and the backend seeds the matching rooms into PostgreSQL at startup.
 
-No sensor on your desk? The Raspberry Pi sender has a mock mode (`USE_MOCK = True` in `raspberry/main.py`) that streams generated occupancy data through the real path, so the dashboard fills with realistic numbers.
+The one value worth touching is `MOCK_ROOMS` in the committed `docker/local/.env`:
 
-The [Local Development](Local-Development) page covers profiles, hot reload, ports, and the test pages in depth.
+```
+MOCK_ROOMS=006:20,011:15,137:30
+```
+
+Each `roomId:capacity` pair produces one virtual Pi (`mock-pi-<roomId>`) with its own occupancy curve, and the same list drives the room seed. The [Local Development](Local-Development) page covers ports, the auth flip, running services from source, and the sensor registry walkthrough.
 
 ## Where to go next
 
@@ -35,4 +40,6 @@ The [Local Development](Local-Development) page covers profiles, hot reload, por
 
 ## A note on login
 
-Against the real HdM realm, Keycloak federates the HdM LDAP, so login needs the HdM network or VPN. For offline UI work there is a development bypass in the frontend; see [Local Development](Local-Development#local-login-bypass).
+The local stack runs the backend in the open `dev` profile, so the API answers without a token and the dashboard needs no login. To exercise the real flow, uncomment `SPRING_PROFILES_ACTIVE=prod` in `docker/local/.env` and rebuild the backend. The local Keycloak realm seeds two test accounts, `occupi-admin` / `occupi-admin` and `occupi-user` / `occupi-user`, and it also federates the HdM LDAP, so an HdM account works from the HdM network or over VPN.
+
+On the server, accounts come from HdM LDAP only. Admin actions need the `admin` realm role, which an administrator assigns in the Keycloak console.
