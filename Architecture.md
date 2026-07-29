@@ -67,7 +67,7 @@ Both stacks build the backend and frontend from source; no registry sits in the 
 
 ### Backend
 
-The backend cuts its packages by domain. Each feature package owns its ingestion, its persistence, and its read API, so a change to one domain stays in one directory (`backend/docs/decisions.md`, entry 1).
+The backend cuts its packages by domain. Each feature package owns its ingestion, its persistence, and its read API, so a change to one domain stays in one directory ([Architecture Decision Records](Architecture-Decision-Records)).
 
 | Package | Responsibility |
 | :--- | :--- |

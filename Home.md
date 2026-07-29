@@ -46,7 +46,6 @@ The [Architecture](Architecture) page expands this into context, container, and 
 | `docker/server/` | The deployed stack, every value required in its own `.env` |
 | `docker/shared/` | Files both stacks mount: Postgres init, Grafana dashboard |
 | `deploy/` | Host Nginx config, the systemd auto-deploy timer, the demo seed |
-| `docs/adr/` | Repo-wide architecture decision records |
 | `.github/` | CI workflows, issue template, commit-message check |
 
 Which directory you start decides the environment. There are no overlays to combine and no `.env` to assemble by hand ([ADR 0003](Architecture-Decision-Records#adr-0003-repo-layout-local-and-server)).

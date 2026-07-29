@@ -80,8 +80,7 @@ New here? [Local Development](Local-Development) gets your machine running and [
 
 ## Where decisions get written down
 
-- **Repo-wide architecture decisions** go to `docs/adr/` as numbered ADRs. See [Architecture Decision Records](Architecture-Decision-Records).
-- **Part-specific decisions** go to `backend/docs/decisions.md` and `raspberry/docs/decisions.md`, which link back to the ADRs.
+- **Every architecture decision**, repo-wide or part-specific, goes to [Architecture Decision Records](Architecture-Decision-Records) in this wiki. The repo itself carries one documentation file, the root `README.md` (#341).
 - **Secrets** stay in git-ignored `.env` files (`docker/server/.env`, `raspberry/docker/.env`). `docker/local/.env` is committed on purpose and holds none.
 
 ## Conventions in short

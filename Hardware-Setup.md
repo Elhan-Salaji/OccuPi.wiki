@@ -14,7 +14,7 @@ The sensor started on the wall with the standard 3D People Tracking firmware and
 
 Two things caused that. Doppler measures radial velocity only, so lateral movement lands in the zero-Doppler bin and looks static. On top of that, a conservative `maxAcceleration 0.1` left the Kalman filter almost no lateral velocity change, so the track coasted. Retuning the wall setup (`maxAcceleration` from 0.1 to 0.4, CFAR thresholds) helped a little and did not touch the underlying problem.
 
-The team moved the sensor to the ceiling with the Overhead firmware. Looking straight down, people are well-separable blobs, and no radial axis stands out along which lateral movement would disappear, so every walking direction counts the same. `fineMotionCfg` plus static retention also hold seated people, which is what an occupancy count needs. The full write-up is in [`raspberry/docs/decisions.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/raspberry/docs/decisions.md), with the physics in `radar-physics.md`.
+The team moved the sensor to the ceiling with the Overhead firmware. Looking straight down, people are well-separable blobs, and no radial axis stands out along which lateral movement would disappear, so every walking direction counts the same. `fineMotionCfg` plus static retention also hold seated people, which is what an occupancy count needs. This page is the full write-up; the repo no longer carries a separate copy (#341).
 
 ## Wiring and serial ports
 
@@ -38,7 +38,7 @@ The `dialout` group inside the container must match the group owning the device 
 
 The active profile is `raspberry/chirp_configs/aop_overhead_3m_radial.cfg`, referenced by `CONFIG_FILE` in `sensor/receiver.py`. Three more profiles sit next to it, including a static-retention variant. At startup the Pi sends the file to the sensor line by line over the config port and waits for each line's `Done` or `Error` acknowledgement (`send_config`). The file also carries the mounting height and tilt, which `receiver.py` reads to rotate the point cloud into the room frame, and the boundary boxes that bound the detection zone.
 
-Line-by-line documentation of the active config is in [`raspberry/docs/config-reference.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/raspberry/docs/config-reference.md).
+The config file itself is the reference: [`aop_overhead_3m_radial.cfg`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/raspberry/chirp_configs/aop_overhead_3m_radial.cfg) groups its commands under commented section headers (SDK parameters, detection layer, tracker layer), each pointing at the matching TI tuning guide. The TI mmWave SDK User's Guide linked under [Resources](Resources) documents each command in full.
 
 ## Frame format
 
@@ -51,7 +51,7 @@ The data port streams a binary Type-Length-Value (TLV) protocol. Each frame star
 | Target height | 1012 | Per-target height |
 | Point cloud | 1020 | Detected points |
 
-`read_frame` parses a frame and returns the frame number, the count of tracked targets, the point cloud, and the targets. That count becomes the occupancy. The parser bounds what it accepts (at most 16 TLVs, 16 KB per TLV) and resyncs on the magic word when a frame looks corrupted, so a garbled read costs one frame instead of desyncing the stream. The format is described in [`raspberry/docs/data-format.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/raspberry/docs/data-format.md).
+`read_frame` parses a frame and returns the frame number, the count of tracked targets, the point cloud, and the targets. That count becomes the occupancy. The parser bounds what it accepts (at most 16 TLVs, 16 KB per TLV) and resyncs on the magic word when a frame looks corrupted, so a garbled read costs one frame instead of desyncing the stream. For the exact byte layout, read [`read_frame` in `sensor/receiver.py`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/raspberry/sensor/receiver.py) against the TLV table above.
 
 ## The Pi software
 

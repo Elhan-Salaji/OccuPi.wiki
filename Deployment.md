@@ -165,7 +165,7 @@ The FlightSQL datasource (with the token) and the "OccuPi — Raumbelegung" dash
 python3 /home/Elhan/Occupi/deploy/seed-demo-data.py   # takes 2 to 3 minutes
 ```
 
-Re-run it before every demo. The shaped last values age out of the seven-day lookback window, and a stale "Aktualisiert" column then looks broken on every room instead of the one room built to show it. Each run drops and reseeds the whole table, so repeating it is safe. The `metrics` table stays untouched, since the live sensors keep filling it. Details are in `deploy/README.md`.
+Re-run it before every demo. The shaped last values age out of the seven-day lookback window, and a stale "Aktualisiert" column then looks broken on every room instead of the one room built to show it. Each run drops and reseeds the whole table, so repeating it is safe. The `metrics` table stays untouched, since the live sensors keep filling it. The per-room edge cases the seed builds are listed in the root `README.md`.
 
 ## Bring-up checklist
 

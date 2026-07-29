@@ -10,20 +10,15 @@ External references for the sensor, plus the project's own links. For terms and 
 
 ## In-repository documentation
 
-The wiki explains the system; these files carry the operational detail next to the code they describe.
+Since #341 the repo carries one documentation file. Everything that used to sit in `docs/adr/`, `backend/docs/`, `raspberry/docs/` and the six per-directory READMEs is here in the wiki now; the operational detail moved into the root README.
 
 | File | Contents |
 | :--- | :--- |
-| [`README.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/README.md) | Quick start, configuration reference, known gaps |
+| [`README.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/README.md) | Quick start, both Docker stacks, the real Pi, auto-deploy, the demo seed, configuration reference, known gaps |
 | [`CONTRIBUTING.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/CONTRIBUTING.md) | The workflow and branching rules in short form |
 | [`CHANGELOG.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/CHANGELOG.md) | Notable changes per version, Keep a Changelog format |
-| [`docs/adr/`](https://github.com/Elhan-Salaji/OccuPi/tree/develop/docs/adr) | The numbered architecture decision records |
-| [`backend/docs/decisions.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/backend/docs/decisions.md) | Backend-internal decisions, such as the package cut |
-| [`raspberry/docs/`](https://github.com/Elhan-Salaji/OccuPi/tree/develop/raspberry/docs) | Hardware, radar physics, the TLV data format, the chirp config line by line, and the mounting decision |
-| [`docker/README.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/docker/README.md) | The two stacks and the InfluxDB limits both work around |
-| [`docker/local/README.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/docker/local/README.md) | The local stack, in German |
-| [`docker/server/README.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/docker/server/README.md) | The server stack and its bootstrap, in German |
-| [`deploy/README.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/deploy/README.md) | Auto-deploy and the demo data seed |
+
+The decisions those deleted files held are on [Architecture Decision Records](Architecture-Decision-Records); the sensor and radar detail is on [Hardware Setup](Hardware-Setup).
 
 ## Sensor (Texas Instruments)
 

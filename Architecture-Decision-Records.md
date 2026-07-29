@@ -2,9 +2,7 @@
 
 An ADR records one significant decision: the situation that forced it, the choice the team made, and what the team lives with as a result. We keep them so a new contributor can see why the project looks the way it does, and so a future change can supersede a record instead of guessing at intent.
 
-The numbered records live in the repository at [`docs/adr/`](https://github.com/Elhan-Salaji/OccuPi/tree/develop/docs/adr) and are written in German. This page summarizes them in English and adds the foundational stack decisions the team made before the ADR directory existed. Where the two disagree, the files in `docs/adr/` win.
-
-Two shorter decision logs sit next to the code they concern: [`backend/docs/decisions.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/backend/docs/decisions.md) for backend-internal choices such as the package cut, and [`raspberry/docs/decisions.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/raspberry/docs/decisions.md) for the sensor setup.
+This page is where the records live. It holds the four numbered ADRs, the backend-internal choices that used to sit in `backend/docs/decisions.md` (the package cut), the sensor decisions from `raspberry/docs/decisions.md`, and the foundational stack decisions the team made before any of them existed. The repo kept German copies until #341; it now carries one documentation file, the root README, and the records are English and live here only.
 
 ## Repo-wide records
 
@@ -33,7 +31,7 @@ These predate the ADR directory and are recorded here only.
 
 ## ADR-0001: Configuration through environment variables
 
-**Status:** Accepted (#309, July 2026). Full text: [`0001-configuration-via-environment-variables.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/docs/adr/0001-configuration-via-environment-variables.md)
+**Status:** Accepted (#309, July 2026).
 
 **Context.** Environment-dependent values sat all over the code. The InfluxDB connection was a literal in `application.yaml` and worked in Docker only through Spring's implicit relaxed binding. The CORS origins were hardcoded twice, in `CorsConfig` and in `WebSocketConfig`. Changing the deployment target meant editing code, when the repo was supposed to switch between local and server without a code change.
 
@@ -45,7 +43,7 @@ These predate the ADR directory and are recorded here only.
 
 ## ADR-0002: Sensor claim and admin override
 
-**Status:** Accepted (#310/#311, July 2026), replacing the earlier idea that a Pi knows only its device id and an admin does every assignment. Full text: [`0002-sensor-claim-and-override-mapping.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/docs/adr/0002-sensor-claim-and-override-mapping.md)
+**Status:** Accepted (#310/#311, July 2026), replacing the earlier idea that a Pi knows only its device id and an admin does every assignment.
 
 **Context.** The backend trusted the `roomId` from the Pi payload without checking it. A typo in the Pi's `.env` wrote data under a tag that matched no room, and the dashboard stayed silently empty with no error anywhere. At the same time the normal case had to stay click-free: type the room number on the Pi, and data flows.
 
@@ -64,7 +62,7 @@ These predate the ADR directory and are recorded here only.
 
 ## ADR-0003: Repo layout, local and server
 
-**Status:** Accepted (#313/#314, July 2026), replacing the base + override + prod-overlay structure, whose files were deleted after the soak period on the VM (#318). Full text: [`0003-repo-layout-local-vs-server.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/docs/adr/0003-repo-layout-local-vs-server.md)
+**Status:** Accepted (#313/#314, July 2026), replacing the base + override + prod-overlay structure, whose files were deleted after the soak period on the VM (#318).
 
 **Context.** Cloning the repo meant starting mock senders separately, creating rooms by hand, wiring Grafana manually, and understanding an overlay web for the server. The goal: choosing the directory *is* the decision. Nothing to edit, no overlays, no `.env` files scattered around.
 
@@ -82,7 +80,7 @@ These predate the ADR directory and are recorded here only.
 
 ## ADR-0004: The server builds from source
 
-**Status:** Accepted (#314/#315, July 2026). Reverses the decision from #140 on purpose; `images.yml` (GHCR publishing) is gone without replacement. Full text: [`0004-server-builds-from-source.md`](https://github.com/Elhan-Salaji/OccuPi/blob/develop/docs/adr/0004-server-builds-from-source.md)
+**Status:** Accepted (#314/#315, July 2026). Reverses the decision from #140 on purpose; `images.yml` (GHCR publishing) is gone without replacement.
 
 **Context.** Vite burns the `VITE_*` URLs into the frontend bundle at build time, which tied the CI-built GHCR image to occupi.mi.hdm-stuttgart.de. A server "fully configurable through its `.env`" was not achievable with registry images for the frontend. For the history: #140 had banned builds on the server after a Maven build OOM-killed the swapless single-core VM, which is where GHCR came from in the first place.
 
@@ -90,7 +88,7 @@ These predate the ADR directory and are recorded here only.
 
 **Rejected alternative:** keep GHCR and configure the frontend at runtime (an `env.js` written at container start). Clean, with rollback in seconds, but it would have required an extra frontend feature and kept the registry dependency. The team chose source builds.
 
-**Consequences.** Any host with a filled-in `.env` is deployable at once, and GHCR plus `images.yml` disappear (less infrastructure, no digest drift). The price: deploys take minutes instead of seconds, a rollback is a rebuild, and the VM needs its swap file, which is called out as a box in `deploy/README.md`.
+**Consequences.** Any host with a filled-in `.env` is deployable at once, and GHCR plus `images.yml` disappear (less infrastructure, no digest drift). The price: deploys take minutes instead of seconds, a rollback is a rebuild, and the VM needs its swap file, which is called out as a box in the root `README.md`.
 
 ---
 

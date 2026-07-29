@@ -70,7 +70,7 @@ com.occupi
     └── sensor/          the sensor registry
 ```
 
-Cross-feature imports point at `config` and `common` only. The single edge between features is `chart` calling `RoomService` for capacities and the room list. The two documented exceptions, and the reasoning behind the cut, are in `backend/docs/decisions.md`.
+Cross-feature imports point at `config` and `common` only. The single edge between features is `chart` calling `RoomService` for capacities and the room list. The two documented exceptions, and the reasoning behind the cut, are on [Architecture Decision Records](Architecture-Decision-Records).
 
 Adding a feature means adding a package under `feature/`, not adding entries to three layer directories.
 
