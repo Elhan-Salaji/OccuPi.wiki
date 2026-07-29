@@ -70,21 +70,27 @@ The requirements that scoped OccuPi. The [traceability](#traceability) section m
 
 ## Traceability
 
-| Requirement area | Milestone | Status |
-| :--- | :--- | :--- |
-| Sensor parsing and edge processing | Raspberry Pi: Sensor Validation | Done; physical calibration of a real room remains (#108) |
-| Occupancy ingestion and time-series storage | Backend: Core Implementation | Done |
-| Room-to-sensor assignment and correction | Backend: Core Implementation | Done (#310, #311) |
-| Occupancy, chart, and forecast REST APIs | Backend: Core Implementation | Done |
-| Room metadata CRUD | Backend: Core Implementation | Done |
-| Authentication (Keycloak + LDAP) | Backend: Core Implementation | Done |
-| Dashboard, analytics, admin panel | Frontend: Core Pages | Done; two refinements open |
-| Filters, search, pinning | Frontend: Core Pages | Done; pinning is per browser, backend persistence is #292 |
-| Analytics and Grafana | Frontend: Analytics & Advanced | In progress, 12 open |
-| Production deployment, TLS, auto-deploy | System Integration & Go-Live | Live, milestone closed |
-| One-command local stack | Backend: Core Implementation | Done (#313, #314, #318) |
-| Security hardening | Security Hardening | In progress, 17 open |
-| Documentation | Dokumentation | In progress, 3 open |
+Each area links to the milestone that delivered it and to the issues that carried the work. Every commit names its issue (`type: description #issue`, enforced by the commit check in CI), so a requirement can be followed from this table through the issue to the commits and the pull request that closed it.
+
+| Requirement area | Milestone | Issues | Status |
+| :--- | :--- | :--- | :--- |
+| Sensor parsing and edge processing | [Raspberry Pi: Sensor Validation](https://github.com/Elhan-Salaji/OccuPi/milestone/11) | [#104](https://github.com/Elhan-Salaji/OccuPi/issues/104), [#107](https://github.com/Elhan-Salaji/OccuPi/issues/107), [#110](https://github.com/Elhan-Salaji/OccuPi/issues/110), [#164](https://github.com/Elhan-Salaji/OccuPi/issues/164), [#166](https://github.com/Elhan-Salaji/OccuPi/issues/166) | Done; physical calibration of a real room remains ([#108](https://github.com/Elhan-Salaji/OccuPi/issues/108)) |
+| Occupancy ingestion and time-series storage | [Backend: Core Implementation](https://github.com/Elhan-Salaji/OccuPi/milestone/2) | [#22](https://github.com/Elhan-Salaji/OccuPi/issues/22), [#30](https://github.com/Elhan-Salaji/OccuPi/issues/30), [#31](https://github.com/Elhan-Salaji/OccuPi/issues/31), [#106](https://github.com/Elhan-Salaji/OccuPi/issues/106), [#122](https://github.com/Elhan-Salaji/OccuPi/issues/122), [#177](https://github.com/Elhan-Salaji/OccuPi/issues/177) | Done |
+| Room-to-sensor assignment and correction | [Backend: Core Implementation](https://github.com/Elhan-Salaji/OccuPi/milestone/2) | [#310](https://github.com/Elhan-Salaji/OccuPi/issues/310), [#311](https://github.com/Elhan-Salaji/OccuPi/issues/311) | Done |
+| Occupancy, chart, and forecast REST APIs | [Backend: Core Implementation](https://github.com/Elhan-Salaji/OccuPi/milestone/2) | [#21](https://github.com/Elhan-Salaji/OccuPi/issues/21), [#23](https://github.com/Elhan-Salaji/OccuPi/issues/23), [#32](https://github.com/Elhan-Salaji/OccuPi/issues/32), [#199](https://github.com/Elhan-Salaji/OccuPi/issues/199), [#264](https://github.com/Elhan-Salaji/OccuPi/issues/264), [#278](https://github.com/Elhan-Salaji/OccuPi/issues/278) | Done |
+| Room metadata CRUD | [Backend: Core Implementation](https://github.com/Elhan-Salaji/OccuPi/milestone/2) | [#58](https://github.com/Elhan-Salaji/OccuPi/issues/58), [#219](https://github.com/Elhan-Salaji/OccuPi/issues/219), [#248](https://github.com/Elhan-Salaji/OccuPi/issues/248) | Done |
+| Pi health metrics | [Backend: Core Implementation](https://github.com/Elhan-Salaji/OccuPi/milestone/2) | [#114](https://github.com/Elhan-Salaji/OccuPi/issues/114), [#223](https://github.com/Elhan-Salaji/OccuPi/issues/223) | Done |
+| Authentication (Keycloak + LDAP) | [Backend: Core Implementation](https://github.com/Elhan-Salaji/OccuPi/milestone/2) | [#20](https://github.com/Elhan-Salaji/OccuPi/issues/20), [#34](https://github.com/Elhan-Salaji/OccuPi/issues/34), [#35](https://github.com/Elhan-Salaji/OccuPi/issues/35), [#113](https://github.com/Elhan-Salaji/OccuPi/issues/113), [#124](https://github.com/Elhan-Salaji/OccuPi/issues/124) | Done |
+| Dashboard, analytics, admin panel | [Frontend: Core Pages](https://github.com/Elhan-Salaji/OccuPi/milestone/6) | 25 closed; open: [#190](https://github.com/Elhan-Salaji/OccuPi/issues/190), [#225](https://github.com/Elhan-Salaji/OccuPi/issues/225) | Done; two refinements open |
+| Filters, search, pinning | [Frontend: Core Pages](https://github.com/Elhan-Salaji/OccuPi/milestone/6) | [#292](https://github.com/Elhan-Salaji/OccuPi/issues/292) | Done; pinning is per browser, backend persistence is open |
+| Analytics and Grafana | [Frontend: Analytics & Advanced](https://github.com/Elhan-Salaji/OccuPi/milestone/7) | 20 closed, 12 open | In progress |
+| Production deployment, TLS, auto-deploy | [System Integration & Go-Live](https://github.com/Elhan-Salaji/OccuPi/milestone/1) | [#96](https://github.com/Elhan-Salaji/OccuPi/issues/96), [#130](https://github.com/Elhan-Salaji/OccuPi/issues/130), [#136](https://github.com/Elhan-Salaji/OccuPi/issues/136), [#146](https://github.com/Elhan-Salaji/OccuPi/issues/146) | Live, milestone closed |
+| One-command local stack | [Backend: Core Implementation](https://github.com/Elhan-Salaji/OccuPi/milestone/2) | [#313](https://github.com/Elhan-Salaji/OccuPi/issues/313), [#314](https://github.com/Elhan-Salaji/OccuPi/issues/314), [#318](https://github.com/Elhan-Salaji/OccuPi/issues/318) | Done |
+| Test coverage of the read path | [Backend: Core Implementation](https://github.com/Elhan-Salaji/OccuPi/milestone/2) | [#3](https://github.com/Elhan-Salaji/OccuPi/issues/3), [#126](https://github.com/Elhan-Salaji/OccuPi/issues/126) | Done |
+| Security hardening | [Security Hardening](https://github.com/Elhan-Salaji/OccuPi/milestone/13) | 2 closed, 17 open | Deliberately deferred, see below |
+| Documentation | [Dokumentation](https://github.com/Elhan-Salaji/OccuPi/milestone/9) | 12 closed, 3 open | In progress |
+
+Security hardening is the one area that was scoped and then not built out. The threat model and the individual measures were written up as issues; the work behind them was ranked below finishing the functional system and did not happen. What that leaves exposed is listed under [Roadmap & Known Issues](Roadmap-and-Known-Issues), the most significant being the unauthenticated ingestion endpoint.
 
 The [Roadmap & Known Issues](Roadmap-and-Known-Issues) page tracks what remains.
 

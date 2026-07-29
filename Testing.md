@@ -6,7 +6,21 @@ The backend is built test-first, and the Python parts have their own suites. Tes
 
 Tests are written alongside the feature, often before the implementation. The aim is behaviour, not a coverage percentage: each feature gets unit tests for its logic, slice tests for its web and persistence edges, and an integration test where a mock would hide a real bug.
 
-The team chose not to add a coverage tool. A real InfluxDB integration test caught a time-conversion bug that mocked unit tests had passed over, which is the kind of gap a coverage number would not have shown. Discipline per feature plus the CI gate does the job instead.
+The team chose not to add a coverage tool. A real InfluxDB integration test caught a time-conversion bug that mocked unit tests had passed over, which is the kind of gap a coverage number would not have shown. Discipline per feature plus the CI gate does the job instead. A coverage percentage measures how much code a test touched; the properties below measure whether the test is worth keeping, which is the harder question.
+
+## F.I.R.S.T.
+
+The backend suite is written against the F.I.R.S.T. properties. Where they cost something, the cost is named.
+
+**Fast.** The full suite is 268 tests across 47 classes. Everything except the InfluxDB integration tests runs without Docker in about ten seconds, because unit tests mock their collaborators (`@ExtendWith(MockitoExtension.class)` in 23 classes, 50 `@Mock` fields) and the persistence slices hit in-memory H2 rather than a server. The Testcontainers tests are the expensive part and take the backend CI job to roughly a minute and a half. That is the deliberate trade: four read-path tests pay real startup cost because a stubbed InfluxDB had already hidden a bug from us.
+
+**Isolated.** No test depends on another, and none depends on order. H2 runs with `ddl-auto: create-drop`, so each Spring context starts on an empty schema; `@DataJpaTest` rolls its transaction back; and 21 `@BeforeEach` methods build the fixtures each test needs instead of sharing a prepared dataset. Each Testcontainers class gets its own InfluxDB container.
+
+**Repeatable.** The suite does not care whose machine it runs on. H2 is in-memory, Testcontainers pins `influxdb:3.9.3-core` rather than following a floating tag, and `application-test.yaml` disables the InfluxDB last-cache so that a developer's running local stack cannot leak into a test or get modified by one. Where Docker is genuinely absent, `@Testcontainers(disabledWithoutDocker = true)` skips those classes instead of failing, and CI runs them with zero skipped.
+
+**Self-validating.** Every test asserts; none asks a human to read a log. 299 `@DisplayName` annotations mean a failure report names the broken behaviour ("unresolved device: no write, no broadcast, dropped point is counted") rather than a method signature. CI turns the result into a merge gate.
+
+**Timely.** Tests are written with the feature, often before it. The sensor registry is the clearest case: `SensorRegistryIngestIntegrationTest` encodes the claim, override, and unresolved cases that the design was created to handle, and it existed while that design was still moving.
 
 ## Backend levels
 

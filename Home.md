@@ -62,9 +62,9 @@ Which directory you start decides the environment. There are no overlays to comb
 
 ## Explore the wiki
 
-- **Start here**: [Getting Started](Getting-Started) for a quick run-through.
+- **Start here**: [Getting Started](Getting-Started) for a quick run-through, or [Project Documentation](Project-Documentation) for the whole project in one read: what it does, how to run it, the architectural decisions, the known issues, and what the team would do differently.
 - **Architecture**: the [design](Architecture), the [decisions](Architecture-Decision-Records), the [data model](Data-Model), and the [concurrency model](Concurrency).
 - **Reference**: the [API](API-Reference), the [hardware and sensor setup](Hardware-Setup), and the [glossary](Glossary).
 - **Development**: [requirements](Requirements), [local setup](Local-Development), the [Git workflow](Git-Workflow), [coding guidelines](Coding-Guidelines), and [testing](Testing).
 - **Operations**: [deployment](Deployment) and the [CI/CD pipeline](CI-CD).
-- **Project & policies**: the [reflections](Reflection), [privacy & GDPR](Privacy-and-GDPR), the [AI tooling account](AI-Tool-Usage), the [roadmap](Roadmap-and-Known-Issues), and [resources](Resources).
+- **Project & policies**: the [project documentation](Project-Documentation), the [reflections](Reflection), [privacy & GDPR](Privacy-and-GDPR), the [AI tooling account](AI-Tool-Usage), the [roadmap](Roadmap-and-Known-Issues), and [resources](Resources).
