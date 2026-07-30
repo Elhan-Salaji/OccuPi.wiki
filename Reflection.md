@@ -40,15 +40,15 @@ Storage is the other gap. I can make InfluxDB do what we need, but I learned its
 
 **What I learned**
 
-_(to be written)_
+Working on OccuPi taught me how real-world backend systems are built not just in terms of code, but in terms of decisions. I learned how to set up STOMP/WebSocket communication end to end, including supporting both SockJS and native WebSocket clients on the same endpoint. Coordinating with the sensor team (Rafail and Robin) gave me insight into how backend contracts get defined across team boundaries. Building the forecasting feature pushed me to think carefully about edge cases like missing data slots and weight accumulation bias. I also got hands-on experience with InfluxDB 3's query model and the practical value of TDD and Package by Feature architecture.
 
 **Where the gaps still are**
 
-_(to be written)_
+A few open issues remain: running the backend container as a non-root user, proper parameter binding in InfluxDB queries instead of string interpolation, and some incomplete tests and enhancements. These reflect the reality that production-grade software always has a backlog. While working on the forecast feature, I should’ve checked in with the others more often to make sure it still matched the expectations, instead of changing things after I already thought it was finished.
 
 **Where I pushed past my comfort zone**
 
-_(to be written)_
+Refactoring the system so that the secured profile is the default required me to think beyond "does it work" toward what happens when something is misconfigured. Coordinating with the sensor team around the WebSocket interface was also new territory, translating between hardware constraints and backend design decisions. Getting the dual-endpoint WebSocket config and STOMP authentication interceptor right took real troubleshooting. During the last few days leading up to the MediaNight, I learned to prioritize getting core functionality solid and polishing what already existed, rather than chasing things that could wait.
 
 ---
 
