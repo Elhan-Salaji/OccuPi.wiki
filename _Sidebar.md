@@ -1,5 +1,4 @@
 ### OccuPi
-*Room occupancy, privately.*
 
 - [**Home**](Home)
 - [**Getting Started**](Getting-Started)
