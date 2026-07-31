@@ -18,8 +18,6 @@ I would also organize our issues better. We created labels faster than we used t
 
 **Where the gaps still are.** Security came too late. Seventeen hardening issues are still open, and the ingestion endpoint accepts data from anyone who can reach it. We mitigated it and moved on instead of solving it, and I would schedule that work earlier next time.
 
-Storage is the other gap. I can make InfluxDB do what we need, but I learned its limits from an outage rather than from its documentation, and I still would not call my query and retention design good.
-
 ---
 
 ## Jan Kammerer
