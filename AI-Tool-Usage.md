@@ -14,6 +14,8 @@ We tried not to paste generated code straight in. Taking a working block you do 
 
 The exception is bulk work with no thinking in it. Generating test data is the clearest case, and OccuPi has more of that than most projects: the simulated Pi fleet in `docker/local/mock/` and the demo seed in `deploy/seed-demo-data.py` exist to produce realistic occupancy curves, over-capacity spikes, gaps in the history, and a room whose last reading is three days old. Shaping that by hand would have taken days and taught us nothing. Scaffolding falls in the same category: DTOs, controller skeletons, the arrange-act-assert frame of a test class. We wrote the boundary and failure cases ourselves, because those are the ones that catch bugs.
 
+Using terminal-integrated tools like Claude Code also introduced unexpected CLI behavior. While resolving git merge conflicts, the tool occasionally attached automated Co-authored-by trailers to commits autonomously. While we aimed to keep git metadata strictly human-authored, it highlighted the importance of closely monitoring CLI tools when they execute commands directly in the local workspace.
+
 ## Documentation and research
 
 For documentation we wrote the first draft ourselves, often as half-finished notes rather than sentences, and used the tool to suggest a structure or a different phrasing. Working from our own rough version keeps the content ours and the text readable. Starting from a generated draft tends to produce something that sounds fluent and says nothing.
@@ -38,7 +40,7 @@ The risks are the mirror image. Having a tutor at hand makes it easier not to as
 
 Our defences ended up being ordinary engineering. A person read every change before it merged. The backend is built test-first, so a wrong suggestion that compiles still has to pass real tests, and an InfluxDB integration test caught a time-conversion bug that mocked code had hidden. When a document and the code disagreed, we ran the system and believed the system. We also kept prompts specific rather than firing off vague questions repeatedly, which is both more effective and less wasteful, given that every query has an energy cost we do not see.
 
-Commits, pull requests, and this wiki carry no AI co-author trailers. The work is ours, including the parts an assistant drafted.
+Except for a few automatically generated commit trailers left by Claude Code during local conflict resolution, the commits, pull requests, and this wiki reflect our own authorship. The work and final decisions remain fully ours, including the parts an assistant helped draft or troubleshoot.
 
 ## In short
 
