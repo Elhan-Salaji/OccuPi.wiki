@@ -67,17 +67,19 @@ Clearly saying from the get-go that I wanted to take care of the Raspberry Pi. I
 
 **What I learned**
 
-Coming primarily from a UI/UX and accessibility background with less prior traditional coding experience, this project was a great opportunity for me to experience the full development pipeline from a frontend perspective. My main focus was on building the user interface, bringing our designs to life using React, TypeScript, and Tailwind CSS. Having direct visual feedback made me feel much more confident compared to working on a few backend structures.
+Coming primarily from a UI/UX and accessibility background with less prior traditional coding experience, this project was a great opportunity for me to experience the full development pipeline from a frontend perspective. Since there was very little UI/UX design work required in the project itself, my main focus was on building the user interface, bringing our designs to life using React, TypeScript, and Tailwind CSS. Having direct visual feedback made me feel much more confident compared to working on a few backend structures.
 
-I also got to dive much deeper into GitHub than in previous projects. Working intensively with issue tracking, pull requests, and code reviews gave me a real appreciation for its workflow, especially coming from my previous experiences with GitLab. Additionally, I integrated AI tools into my learning process as a tutor. Treating AI as a learning companion rather than a shortcut taught me that effective prompting is a skill in itself and that having a critical human eye to truly understand, review, and evaluate generated code is indispensable.
+I also got to dive much deeper into GitHub than in previous projects. Working intensively with issue tracking, pull requests, and code reviews gave me a real appreciation for its workflow, especially coming from my previous experiences with GitLab. Additionally, I integrated AI tools into my learning process as a tutor. Treating AI as a learning companion rather than a shortcut taught me that effective prompting is a skill in itself and that having a critical human eye to truly understand, review, and evaluate generated code is essential.
 
 **Where the gaps still are**
 
-_(to be written)_
+The biggest gap for me remains the connection between the frontend and backend, as well as managing complex state logic independently. While it was great when my teammates explained how the backend worked behind the scenes, setting up backend dependencies felt overwhelming at times. I also struggled with time management and found it difficult to stick to our planned milestones, especially while balancing other demanding courses.
+
+Additionally, I often felt hesitant and uncertain when handling Git workflows. The fear of committing or merging incorrectly and causing conflicts made working with repository rules stressful, particularly during crunch times leading up to MediaNight. Switching between my macOS laptop and Windows desktop also introduced unexpected hurdles with Docker setups that couldn't be resolved immediately.
 
 **Where I pushed past my comfort zone**
 
-_(to be written)_
+Pushing past my comfort zone meant jumping straight into writing production React and TypeScript code instead of staying in my usual design sphere. Even when complex frontend state or logic felt heavy, I pushed through and got it working. This was also where I learned to rely on my team: pushing past my comfort zone was only possible because my teammates were there to explain backend structures and support me when things got stuck. Without their help, navigating these technical challenges would have been significantly more difficult. Balancing OccuPi alongside several other demanding, time-intensive projects this semester was a real challenge under strict deadlines, but successfully contributing functional code to a live team project was extremely rewarding.
 
 ---
 
