@@ -69,7 +69,7 @@ Clearly saying from the get-go that I wanted to take care of the Raspberry Pi. I
 
 Coming primarily from a UI/UX and accessibility background with less prior traditional coding experience, this project was a great opportunity for me to experience the full development pipeline from a frontend perspective. My main focus was on building the user interface, bringing our designs to life using React, TypeScript, and Tailwind CSS. Having direct visual feedback made me feel much more confident compared to working on a few backend structures.
 
-I also got to dive much deeper into GitHub than in previous projects. Working intensively with issue tracking, pull requests, and code reviews gave me a real appreciation for its workflow, especially coming from my previous experiences with GitLab. Additionally, I integrated AI tools into my learning process as a tutor. Treating AI as a learning companion rather than a shortcut taught me that effective prompting is a skill in itself—and that having a critical human eye to truly understand, review, and evaluate generated code is indispensable.
+I also got to dive much deeper into GitHub than in previous projects. Working intensively with issue tracking, pull requests, and code reviews gave me a real appreciation for its workflow, especially coming from my previous experiences with GitLab. Additionally, I integrated AI tools into my learning process as a tutor. Treating AI as a learning companion rather than a shortcut taught me that effective prompting is a skill in itself and that having a critical human eye to truly understand, review, and evaluate generated code is indispensable.
 
 **Where the gaps still are**
 
